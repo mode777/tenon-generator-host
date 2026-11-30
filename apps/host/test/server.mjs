@@ -2,45 +2,15 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  executionCsp,
+  hostCsp,
+  securityHeaders,
+} from '../security-policy.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distRoot = path.resolve(here, '../dist');
 const DEFAULT_PORT = 4180;
-const IMPORT_MAP_CSP_HASH =
-  "'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='";
-
-const EXECUTION_CSP = [
-  'sandbox allow-scripts',
-  "default-src 'none'",
-  `script-src 'self' blob: ${IMPORT_MAP_CSP_HASH}`,
-  'img-src blob: data:',
-  "style-src 'none'",
-  "connect-src 'none'",
-  "frame-src 'none'",
-  "worker-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "object-src 'none'",
-  "media-src 'none'",
-  "font-src 'none'",
-].join('; ');
-
-const HOST_CSP = [
-  'sandbox allow-scripts',
-  "default-src 'none'",
-  "script-src 'self' blob:",
-  "img-src 'none'",
-  "style-src 'none'",
-  "connect-src 'none'",
-  "frame-src 'self' blob:",
-  "worker-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "object-src 'none'",
-  "media-src 'none'",
-  "font-src 'none'",
-  'frame-ancestors *',
-].join('; ');
 
 const HARNESS_CSP = [
   "default-src 'self'",
@@ -74,15 +44,6 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
 };
-
-function securityHeaders(csp) {
-  return {
-    'Content-Security-Policy': csp,
-    'Referrer-Policy': 'no-referrer',
-    'X-Content-Type-Options': 'nosniff',
-    'Cache-Control': 'no-store',
-  };
-}
 
 async function sendFile(res, filePath, headers, method) {
   try {
@@ -127,11 +88,11 @@ export async function startServer({ port = DEFAULT_PORT } = {}) {
       return;
     }
     if (pathname === '/v1/embed.html') {
-      await sendFile(res, path.join(distRoot, 'v1/embed.html'), { csp: HOST_CSP }, method);
+      await sendFile(res, path.join(distRoot, 'v1/embed.html'), { csp: hostCsp('*') }, method);
       return;
     }
     if (pathname === '/v1/execution.html') {
-      await sendFile(res, path.join(distRoot, 'v1/execution.html'), { csp: EXECUTION_CSP }, method);
+      await sendFile(res, path.join(distRoot, 'v1/execution.html'), { csp: executionCsp() }, method);
       return;
     }
     if (pathname.startsWith('/assets/') || pathname.startsWith('/runtimes/')) {

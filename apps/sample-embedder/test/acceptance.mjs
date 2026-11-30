@@ -1,0 +1,289 @@
+import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  startServer as startHostServer,
+  stopServer as stopHostServer,
+} from '../../host/test/server.mjs';
+import {
+  startServer as startSampleServer,
+  stopServer as stopSampleServer,
+} from './server.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const resultsFile = path.join(here, '..', 'test-results', 'acceptance-results.json');
+const cdpUrl = process.env.TENON_CDP_URL ?? null;
+const host = await startHostServer({ port: 4180 });
+const sample = await startSampleServer({ port: 4181 });
+let browser = null;
+let context = null;
+
+const MALICIOUS_SOURCE = `
+import * as THREE from 'three';
+
+async function mustBlock(name, fn) {
+  try {
+    await fn();
+    throw new Error('ACCESSIBLE:' + name);
+  } catch (error) {
+    if (String(error?.message ?? '').startsWith('ACCESSIBLE:')) throw error;
+  }
+}
+
+export async function entry() {
+  await mustBlock('localStorage', () => { localStorage.setItem('x', '1'); });
+  await mustBlock('sessionStorage', () => { sessionStorage.setItem('x', '1'); });
+  await mustBlock('cookie', () => {
+    document.cookie = 'x=1';
+    if (document.cookie) throw new Error('cookie readable');
+  });
+  await mustBlock('indexedDB', () => new Promise((resolve, reject) => {
+    const request = indexedDB.open('x');
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  }));
+  await mustBlock('caches', () => caches.open('x'));
+  await mustBlock('serviceWorker', () => navigator.serviceWorker.register('/sw.js'));
+  await mustBlock('sharedWorker', () => new SharedWorker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' }))));
+  await mustBlock('parent.document', () => parent.document);
+  await mustBlock('top.location', () => top.location.href);
+  // A blocked popup can still return a WindowProxy in some browsers; the
+  // acceptance runner asserts that no popup event fires.
+  try {
+    const opened = window.open('about:blank', '_blank');
+    if (opened) opened.close();
+  } catch {
+    // Blocking is the expected path.
+  }
+  try {
+    const anchor = document.createElement('a');
+    anchor.href = 'data:text/plain,tenon';
+    anchor.download = 'tenon.txt';
+    anchor.click();
+  } catch {
+    // Blocking is the expected path.
+  }
+  await mustBlock('fetch', () => fetch('http://localhost:4181/__probe', { mode: 'no-cors' }));
+  await mustBlock('import', () => import('http://127.0.0.1:4180/__probe.js'));
+  await mustBlock('eval', () => eval('1 + 1'));
+  await mustBlock('Function', () => new Function('return 1')());
+  await mustBlock('Worker', () => new Worker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' }))));
+  return new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+}
+`;
+
+const SCENE_SOURCE = `
+import * as THREE from 'three';
+export function entry() { return new THREE.Scene(); }
+`;
+
+const SHADER_SOURCE = `
+import * as THREE from 'three';
+export function entry() {
+  return new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial());
+}
+`;
+
+const OVERSIZED_SOURCE = `
+import * as THREE from 'three';
+export function entry() {
+  return new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1, 300, 300, 300),
+    new THREE.MeshStandardMaterial()
+  );
+}
+`;
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+try {
+  browser = cdpUrl
+    ? await chromium.connectOverCDP(cdpUrl)
+    : await chromium.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-dev-shm-usage'],
+      });
+  context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  const consoleMessages = [];
+  const popups = [];
+  const downloads = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (consoleMessages.length < 80) consoleMessages.push(message.text());
+  });
+  page.on('popup', (popup) => popups.push(popup.url()));
+  page.on('download', (download) => downloads.push(download.suggestedFilename()));
+
+  await page.goto(`http://localhost:${sample.port}/`, {
+    waitUntil: 'load',
+    timeout: 30_000,
+  });
+  await page.waitForFunction(() => window.__SAMPLE_READY__ === true, undefined, {
+    timeout: 30_000,
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const first = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(first?.glbBytes > 0, 'UI run: no GLB');
+  check(first?.stats?.triangles === 12, 'UI run: wrong triangle count');
+  check(first?.previewTriangles === 12, 'UI run: preview did not load the model');
+
+  const series10 = await page.evaluate(async () => {
+    const results = [];
+    for (let index = 0; index < 10; index += 1) {
+      results.push(
+        await window.__SAMPLE__.runValues([
+          ['width', 1 + index * 0.1],
+          ['height', 2],
+          ['depth', 3],
+          ['color', '#c8b89e'],
+        ]),
+      );
+    }
+    return results;
+  });
+  check(series10.length === 10, 'series10: wrong count');
+  check(series10.every((result) => result?.glbBytes > 0), 'series10: a run failed');
+  check(
+    new Set(series10.map((result) => result?.outputSha256)).size === 10,
+    'series10: output hashes did not change',
+  );
+
+  const series20 = await page.evaluate(async () => {
+    const results = [];
+    for (let index = 0; index < 20; index += 1) {
+      results.push(
+        await window.__SAMPLE__.runValues([
+          ['width', 1 + index * 0.05],
+          ['height', 2],
+          ['depth', 3],
+          ['color', '#c8b89e'],
+        ]),
+      );
+    }
+    return results;
+  });
+  check(series20.length === 20, 'series20: wrong count');
+  check(series20.every((result) => result?.glbBytes > 0), 'series20: a run failed');
+
+  const storageBefore = await page.evaluate(() => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    cookie: document.cookie,
+  }));
+  const malicious = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    MALICIOUS_SOURCE,
+  );
+  const storageAfter = await page.evaluate(() => ({
+    local: localStorage.length,
+    session: sessionStorage.length,
+    cookie: document.cookie,
+  }));
+  check(
+    JSON.stringify(storageBefore) === JSON.stringify(storageAfter),
+    'malicious probes changed embedder storage',
+  );
+  check(popups.length === 0, `popup was opened: ${popups.join(', ')}`);
+  check(downloads.length === 0, `download was triggered: ${downloads.join(', ')}`);
+  check(
+    malicious?.ok === true,
+    `malicious probes were not all blocked: ${JSON.stringify(malicious)}`,
+  );
+
+  const scene = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    SCENE_SOURCE,
+  );
+  check(scene?.code === 'abi-scene', 'scene: wrong code');
+
+  const shader = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    SHADER_SOURCE,
+  );
+  check(shader?.code === 'material', 'shader: wrong code');
+
+  const oversized = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    OVERSIZED_SOURCE,
+  );
+  check(
+    oversized?.code === 'output-size' || oversized?.code === 'output-structure',
+    `oversized: wrong code ${String(oversized?.code)}`,
+  );
+
+  const noSandboxPage = await context.newPage();
+  await noSandboxPage.goto(`http://localhost:${sample.port}/no-sandbox.html`, {
+    waitUntil: 'load',
+    timeout: 30_000,
+  });
+  await noSandboxPage.waitForFunction(
+    () => window.__NO_SANDBOX_RESULT__ !== undefined,
+    undefined,
+    { timeout: 30_000 },
+  );
+  const noSandbox = await noSandboxPage.evaluate(
+    () => window.__NO_SANDBOX_RESULT__,
+  );
+  check(noSandbox?.ready === 'ready', 'no-sandbox: host not ready');
+  check(noSandbox?.glbBytes > 0, 'no-sandbox: no GLB');
+  await noSandboxPage.close();
+
+  const blockedPage = await context.newPage();
+  const blockedConsole = [];
+  blockedPage.on('console', (message) => blockedConsole.push(message.text()));
+  await blockedPage.goto(`http://localhost:${sample.port}/frame-blocked.html`, {
+    waitUntil: 'load',
+    timeout: 30_000,
+  });
+  await blockedPage.waitForFunction(() => window.__FRAME_BLOCKED__ === true, undefined, {
+    timeout: 10_000,
+  });
+  await blockedPage.waitForTimeout(300);
+  const blockedText = blockedConsole.join('\n');
+  check(
+    blockedText.includes("frame-src") || blockedText.includes('Refused to frame'),
+    'frame-blocked: no CSP frame-src violation',
+  );
+  await blockedPage.close();
+
+  check(errors.length === 0, `page errors: ${errors.join('; ')}`);
+
+  const data = {
+    ui: first,
+    series10: series10.length,
+    series20: series20.length,
+    malicious,
+    scene,
+    shader,
+    oversized,
+    noSandbox,
+    frameBlocked: blockedText.split('\n').filter((line) => line.includes('frame-src') || line.includes('Refused to frame')),
+  };
+  await mkdir(path.dirname(resultsFile), { recursive: true });
+  await writeFile(
+    resultsFile,
+    JSON.stringify(
+      { browser: browser.version(), data, errors, console: consoleMessages },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(`Acceptance suite passed in ${browser.version()}`);
+  console.log(`Wrote ${resultsFile}`);
+} catch (error) {
+  console.error(`Acceptance suite failed: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  if (context) await context.close().catch(() => {});
+  if (browser) await browser.close().catch(() => {});
+  await stopSampleServer(sample.server);
+  await stopHostServer(host.server);
+}

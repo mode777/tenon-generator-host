@@ -52,7 +52,7 @@ export function startExecution(options: ExecutionOptions): RunningExecution {
   iframe.width = '0';
   iframe.height = '0';
   iframe.frameBorder = '0';
-  iframe.src = '/v1/execution.html';
+  iframe.src = `${import.meta.env.BASE_URL}v1/execution.html`;
 
   let settled = false;
   let runTimer: ReturnType<typeof setTimeout> | null = null;

@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** specification, M0 spike, foundation packages, execution realm, output validator, host broker and SDK; sample embedder and acceptance suite are in progress (`SPEC.md`, `changes/change-host-v1/`).
+**Status:** v1 implementation complete: specification, M0 spike, host broker, execution realm, output validator, SDK, sample embedder, acceptance suite and deployment tooling/docs (`SPEC.md`; history under `changes/archive/`).
 
 ## Context
 
@@ -37,6 +37,7 @@
 | Execution realm | Sandboxed document: blob import, entry call, ABI/material checks, GLTF export and transferred result (`SPEC.md` §§6.2, 8.2-8.3) | `@tenon/protocol`; `@tenon/runtime-three`; import map | `apps/host/src/execution/`; `apps/host/v1/execution.html` |
 | Host broker | Implemented trusted static app: handshake/transport, session manager, source verifier, execution supervisor, output validator integration and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/runtime-three`; `@tenon/output-validator`; execution realm | `apps/host/src/host/`; `apps/host/v1/embed.html`; `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
 | Client SDK / Web Component | Implemented public embedder API; iframe and port lifecycle; latest-wins coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `packages/sdk/`; `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
+| Sample embedder | Second-origin demo/acceptance surface: source fetch/hash, consent display, GLB preview and isolation probes | SDK; sample static server | `apps/sample-embedder/`; `SPEC.md` §12, §14 |
 | `TENON_generator` extension | Canonical glTF payload, parameter model, ABI and isolated-output contract (`TENON_generator.md`) | glTF 2.0; ESM; three.js `0.180.0`; SHA-256 | `TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`; [module-tenon-generator-extension.md](module-tenon-generator-extension.md) |
 
 ## Other concerns
@@ -46,6 +47,7 @@
 - **Network and storage denial:** CSP is the network boundary and sandbox is the storage/DOM boundary; both are required (`SPEC.md` §7.3).
 - **Output validation:** the host validates the GLB container, JSON, URIs, extensions, animations, extras, structure and prototype-polluting keys; the embedder/SDK validates again before preview (`SPEC.md` §8.5; `TENON_generator.md` §Isolated output validation).
 - **Privacy:** the host must not log, persist or transmit source, values, GLB or metadata, and must not use third-party analytics in the execution path (`SPEC.md` §10.4).
+- **Deployment surface:** production builds include only the host/execution pages, hashed assets, runtime and `build-manifest.json`; harness pages are `build:test` only. `apps/host/security-policy.mjs` is the single CSP/import-map-hash source, and `tools/serve-host.mjs` implements the header/CORS/cache/base-path policy (`docs/hosting.md`).
 - **Open M0 questions:** opaque-origin `crypto.subtle`, `'self'` module matching, import maps with `Origin: null`, CSP sandbox effectiveness, `MessageChannel` transfer, startup/memory measurements, browser coverage and hidden-iframe throttling (`SPEC.md` §15.1).
 
 ## Decisions

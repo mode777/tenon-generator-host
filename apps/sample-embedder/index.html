@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TENON Sample Embedder</title>
+  </head>
+  <body>
+    <main>
+      <h1>TENON Generator Host — sample embedder</h1>
+      <p class="lede">
+        The host runs on <code>127.0.0.1:4180</code>; this page is a different
+        origin. Source is fetched and hashed here, then sent to the host.
+      </p>
+      <section class="panel">
+        <h2>Consent metadata</h2>
+        <pre id="meta">loading…</pre>
+      </section>
+      <section class="panel">
+        <h2>Parameters</h2>
+        <form id="params">
+          <label>Width <input id="width" type="number" value="1" min="0.1" step="0.1" /></label>
+          <label>Height <input id="height" type="number" value="2" min="0.1" step="0.1" /></label>
+          <label>Depth <input id="depth" type="number" value="3" min="0.1" step="0.1" /></label>
+          <label>Color <input id="color" type="color" value="#c8b89e" /></label>
+          <button id="run" type="submit">Run generator</button>
+        </form>
+        <p id="status">starting…</p>
+      </section>
+      <section class="panel">
+        <h2>Preview</h2>
+        <div id="preview"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

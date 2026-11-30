@@ -16,7 +16,8 @@
 - `packages/output-validator` (`@tenon/output-validator`) — GLB container/JSON/content validation, stats and hash; v1 allowlist is core plus `KHR_materials_unlit`.
 - `packages/sdk` (`@tenon/sdk`) — typed embedder client, latest-wins session coalescing and `<tenon-generator>` Web Component.
 - `apps/host` (`@tenon/host`) — Vite multi-page app with the execution realm, host broker (`v1/embed.html`) and execution/broker/SDK test harnesses.
-- Later stages add `packages/test-generators` and `apps/sample-embedder`.
+- `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin demo/acceptance surface: fetches and hashes source, uses the SDK, renders the GLB and runs the acceptance probes.
+- `tools/serve-host.mjs` and `docs/` — header-aware static serving, base-path/self-host support and operator/embedder documentation.
 
 ## Commands
 
@@ -25,11 +26,14 @@
 - Test all: `npm test`
 - Test one: `npm test -w @tenon/protocol`
 - Lint/typecheck: `npm run typecheck`
-- Run: the browser e2e harnesses serve the built host; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
+- Run: `npm run serve:host` serves the production build at `http://127.0.0.1:4180/v1/embed.html`; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
 - Test one package: `npm test -w @tenon/output-validator`
 - Browser e2e (execution realm): `TENON_CDP_URL=… npm run test:e2e -w @tenon/host`; Playwright launch is the default in a browser-capable environment.
 - Browser e2e (broker): `TENON_CDP_URL=… npm run test:e2e:broker -w @tenon/host`.
 - Browser e2e (SDK): `TENON_CDP_URL=… npm run test:e2e:sdk -w @tenon/host`.
+- Browser e2e (sample/acceptance): `TENON_CDP_URL=… npm run test:e2e:sample`.
+- Browser e2e (self-host `/tenon/`): `TENON_CDP_URL=… npm run test:e2e:selfhost`.
+- Base-path build: `TENON_BASE=/tenon/ TENON_OUT_DIR=dist-selfhost npm run build -w @tenon/host` (`TENON_BASE_PATH=/tenon/` when serving).
 
 ## Conventions
 
@@ -43,6 +47,7 @@
 - The execution build externalizes `three` and `three/addons/*` so the generator and `GLTFExporter` share the pinned runtime instance through the import map; do not bundle a second copy.
 - GLB output goes through `@tenon/output-validator`; the v1 extension allowlist is core glTF 2.0 plus `KHR_materials_unlit` (D-16).
 - Embedders use `@tenon/sdk`; it never fetches source, never uses `allow-same-origin`, and debug events exclude source/values (`packages/sdk/README.md`).
+- `apps/sample-embedder` is a test/demo surface, not an editor or production workspace; it owns source acquisition and consent display for the sample.
 - Include only allowlisted imports; a generator needing another library must bundle it into its source, and the bundle hash covers it (`SPEC.md` §8.4).
 
 ## Boundaries

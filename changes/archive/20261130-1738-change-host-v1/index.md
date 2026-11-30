@@ -1,6 +1,6 @@
 # Multi-stage change: host-v1
 
-Status: ready
+Status: synced
 Created: 2026-11-30
 
 ## 1. Proposal
@@ -44,10 +44,12 @@ The repository is currently specification-only, and `AGENTS.md` forbids host imp
 - [x] 04-output-validator: Validate GLB container/JSON/content limits, reject unsafe output and compute stats/hashes from fixtures. — depends on: 02
 - [x] 05-host-broker: Provide the static host document with handshake, sessions, source verification, fresh-realm supervision, timeouts/cancel/dispose and validated result transfer. — depends on: 02, 03, 04
 - [x] 06-client-sdk: Provide the typed SDK and Web Component with iframe/port lifecycle, run coalescing, consent metadata, typed errors, configurable `src` and cleanup. — depends on: 05
-- [ ] 07-acceptance-suite: Add the sample cross-origin embedder and automated acceptance tests for `SPEC.md` §14 AC1-AC11 and AC13 where the environment permits. — depends on: 06
-- [ ] 08-deployment-docs: Produce the self-hostable static build, required-header configuration, base-path/origin support, build manifest and embedding/protocol/error/limits/self-host documentation. — depends on: 07
+- [x] 07-acceptance-suite: Add the sample cross-origin embedder and automated acceptance tests for `SPEC.md` §14 AC1-AC11 and AC13 where the environment permits. — depends on: 06
+- [x] 08-deployment-docs: Produce the self-hostable static build, required-header configuration, base-path/origin support, build manifest and embedding/protocol/error/limits/self-host documentation. — depends on: 07
 
 Feature acceptance: `SPEC.md` §14 criteria 1-14. AC13's Safari coverage is best-effort through Playwright WebKit plus a documented real-Safari manual check; AC12 and AC14 are completed by stage 08. Each stage carries its own acceptance evidence and is synced before the next dependent stage is detailed.
+
+**Final status:** all eight stages are synced and the folder is archived under `changes/archive/`.
 
 ## Approval
 

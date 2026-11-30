@@ -5,6 +5,7 @@ coverage/
 *.tsbuildinfo
 packages/*/dist/
 apps/*/dist/
+apps/*/dist-*/
 spikes/m0/runtimes/
 spikes/m0/results/*.png
 spikes/m0/results/*.webm

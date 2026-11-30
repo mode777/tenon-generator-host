@@ -224,7 +224,7 @@ Execution realm (`/v1/execution.html`):
 
 ```text
 default-src 'none';
-script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU=';
+script-src 'self' blob: 'sha256-5680tsUJeAN6copbNM40/OHyhv4Y8Huhhg+c6AdDQ84=';
 img-src blob: data:;
 style-src 'none';
 connect-src 'none';
@@ -242,7 +242,8 @@ sandbox allow-scripts;
   SHA-256 above (or a nonce if a future build generates one per response).
   `script-src 'self' blob:` alone blocks the import map in Chromium 131. The
   hash covers the exact import-map text and MUST be regenerated when that text
-  changes.
+  changes. The map uses paths relative to the execution document so the build
+  can be served under a base path.
 - The host MUST NOT fetch generator source in v1.
 - The host MUST NOT load arbitrary library URLs.
 - The execution realm MUST NOT be able to exfiltrate via `fetch`, XHR,
@@ -652,7 +653,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Execution realm:
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: 'sha256-5680tsUJeAN6copbNM40/OHyhv4Y8Huhhg+c6AdDQ84='; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 ```

@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/copy-runtime.mjs",
+    "build": "vite build && node scripts/copy-runtime.mjs && node scripts/write-manifest.mjs",
+    "build:test": "TENON_INCLUDE_HARNESS=1 vite build && node scripts/copy-runtime.mjs && node scripts/write-manifest.mjs",
     "test": "vitest run",
-    "test:e2e": "node test/execution.mjs",
-    "test:e2e:broker": "node test/broker.mjs",
-    "test:e2e:sdk": "node test/sdk.mjs",
+    "test:e2e": "npm run build:test && node test/execution.mjs",
+    "test:e2e:broker": "npm run build:test && node test/broker.mjs",
+    "test:e2e:sdk": "npm run build:test && node test/sdk.mjs",
+    "test:e2e:selfhost": "node test/self-host.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

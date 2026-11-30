@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { cp, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { IMPORT_MAP_HASH } from '../security-policy.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, '..');
@@ -10,12 +11,9 @@ const runtimeSource = path.join(
   repoRoot,
   'packages/runtime-three/dist/three-0.180.0',
 );
-const runtimeDestination = path.join(
-  appRoot,
-  'dist/runtimes/three-0.180.0',
-);
-const expectedImportMapHash =
-  'KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU=';
+const outDir = process.env.TENON_OUT_DIR ?? 'dist';
+const runtimeDestination = path.join(appRoot, outDir, 'runtimes/three-0.180.0');
+const expectedImportMapHash = IMPORT_MAP_HASH;
 
 const manifest = JSON.parse(
   await readFile(path.join(runtimeSource, 'runtime.json'), 'utf8'),
@@ -28,7 +26,7 @@ await rm(runtimeDestination, { recursive: true, force: true });
 await cp(runtimeSource, runtimeDestination, { recursive: true });
 
 const executionHtml = await readFile(
-  path.join(appRoot, 'dist/v1/execution.html'),
+  path.join(appRoot, outDir, 'v1/execution.html'),
   'utf8',
 );
 const importMapMatch = executionHtml.match(

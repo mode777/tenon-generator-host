@@ -2,15 +2,15 @@
 
 ## What this repository is
 
-`tenon-generator-host` is a **specification-only** repository for a standalone,
-embeddable TENON generator runtime. There is no implementation yet. It also owns
-the canonical `TENON_generator` glTF extension specification, its JSON schema and
-its example payload.
+`tenon-generator-host` holds the specification and v1 implementation of a
+standalone, embeddable TENON generator runtime. It also owns the canonical
+`TENON_generator` glTF extension specification, its JSON schema and its example
+payload.
 
 `SPEC.md` is authoritative for the host. `TENON_generator.md` is authoritative
-for the glTF extension. Do not implement, scaffold, or deploy the host until the
-user asks for implementation and the M0 spike has answered the open questions in
-the specification.
+for the glTF extension. Implementation lives in `apps/`, `packages/`, `tools/`
+and `docs/`; the v1 feature workflow is tracked under `changes/`. Do not deploy,
+publish or operate a public host without explicit user approval.
 
 ## Rules
 
@@ -29,9 +29,11 @@ the specification.
   owns user consent.
 - Keep the host on a dedicated origin. A path on a shared origin is not an
   isolation boundary.
-- When implementation begins, record the chosen stack, repository layout,
-  hosting provider, and package boundaries in the decision log before writing
-  code.
+- Record any stack, repository-layout, hosting-provider or package-boundary
+  change in the decision log before writing code.
+- Verify with `npm run build`, `npm test` and `npm run typecheck`; run the
+  relevant browser e2e suite when changing host, execution, SDK or protocol
+  behaviour.
 
 ## Related repositories
 
