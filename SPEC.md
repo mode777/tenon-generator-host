@@ -858,9 +858,11 @@ The result is **GO** for implementation with the import-map hash amendment.
 | D-12 | Host validates output; client/SDK enforces its own limits too | Proposed |
 | D-13 | Public beta may use embedder allowlist/registry before fully public | Proposed |
 | D-14 | Execution realm authorizes its inline import map with a build-time CSP SHA-256; no unsafe-inline | Proposed |
+| D-15 | TypeScript npm workspace; `@tenon/protocol` and `@tenon/runtime-three`; tsc for libraries, Vite for browser apps | Proposed |
 
-D-14 was accepted for the M0 implementation on 2026-11-30; it remains Proposed
-until implemented.
+D-14 was accepted for the M0 implementation on 2026-11-30. D-15 was accepted
+for stage 02 on 2026-11-30. Both remain Proposed until the host implementation
+lands.
 
 ## 18. References
 

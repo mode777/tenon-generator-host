@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** specification only. This describes the specified system, not an implemented one (`SPEC.md`).
+**Status:** specification, M0 spike and foundation packages; host implementation is in progress (`SPEC.md`, `changes/change-host-v1/`).
 
 ## Context
 
@@ -31,9 +31,10 @@
 
 | Module | Responsibility | Depends on | Code / spec |
 |---|---|---|---|
-| Host broker | Trusted static app: handshake/transport, session manager, source verifier, execution supervisor, runtime loader, output validator and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; runtime catalog; execution realm | `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
-| Client SDK / Web Component | Public embedder API; iframe and port lifecycle; run coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker | `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
-| Runtime catalog | Immutable, versioned pinned runtime assets served from the host origin (`SPEC.md` §§8.2, 10.3) | Host origin | `SPEC.md` §§8.2, 10.2-10.3 |
+| `@tenon/protocol` | Message types, validators, limits, error codes and SHA-256 helpers (`SPEC.md` §§8.1, 8.6, 9) | none | `packages/protocol/` |
+| `@tenon/runtime-three` | Immutable pinned three.js `0.180.0` assets, import-map helper and hash manifest (`SPEC.md` §§8.2, 8.4, 10.3) | npm `three@0.180.0` | `packages/runtime-three/` |
+| Host broker | Trusted static app: handshake/transport, session manager, source verifier, execution supervisor, runtime loader, output validator and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/runtime-three`; execution realm | `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
+| Client SDK / Web Component | Public embedder API; iframe and port lifecycle; run coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
 | `TENON_generator` extension | Canonical glTF payload, parameter model, ABI and isolated-output contract (`TENON_generator.md`) | glTF 2.0; ESM; three.js `0.180.0`; SHA-256 | `TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`; [module-tenon-generator-extension.md](module-tenon-generator-extension.md) |
 
 ## Other concerns
@@ -63,3 +64,4 @@
 | 2026-11-30 | D-12 Host validates output; client/SDK also enforces limits | Defense in depth before parsing or preview (`SPEC.md` §§8.5, 11) | Trust host output only; rejected (`SPEC.md` §8.5) | Proposed |
 | 2026-11-30 | D-13 Public beta may use an embedder allowlist/registry before fully public access | A public any-generator host is a code-execution endpoint (`SPEC.md` §7.6) | Fully public from day one; deferred product decision (`SPEC.md` §§7.6, 16.1) | Proposed |
 | 2026-11-30 | D-14 Execution realm authorizes its inline import map with a build-time CSP SHA-256; no `unsafe-inline` | The literal `script-src 'self' blob:` blocks the import map in Chromium 131; the hash fixes it without weakening the sandbox (`SPEC.md` §7.3; `spikes/m0/report.md`) | `'unsafe-inline'` (rejected); per-response nonce (requires dynamic headers, conflicts with static v1) | Proposed |
+| 2026-11-30 | D-15 TypeScript npm workspace with `@tenon/protocol` and `@tenon/runtime-three`; `tsc` for libraries, Vite for browser apps | Keeps protocol/runtime contracts shared and testable before the host and SDK exist (`specs/tech-stack.md`; stage 02) | Duplicate types per app (rejected); bundler-only package build (rejected for declarations) | Proposed |

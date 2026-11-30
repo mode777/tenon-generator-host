@@ -4,13 +4,27 @@
   "private": true,
   "type": "module",
   "description": "Standalone, embeddable TENON generator runtime (specification and implementation).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
     "m0": "node spikes/m0/run.mjs",
     "m0:serve": "node spikes/m0/server.mjs",
     "m0:prepare": "node spikes/m0/prepare-runtime.mjs"
   },
   "devDependencies": {
+    "@types/node": "24.19.4",
     "playwright": "1.65.1",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.2"
   }
 }

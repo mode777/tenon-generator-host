@@ -2,14 +2,14 @@
 
 > A standalone, embeddable browser runtime for TENON generators, plus the canonical `TENON_generator` glTF extension specification.
 
-**Status:** specification and M0 spike only — no host implementation. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
+**Status:** specification, M0 spike and foundation packages; host implementation is in progress under `changes/change-host-v1/`. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
 
 ## Scope
 
 - In: the host system specification, its security model, protocol, generator contract, client SDK contract, hosting and self-hosting requirements (`SPEC.md`).
 - In: the canonical `TENON_generator` glTF 2.0 extension specification, JSON schema and example payload (`TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`).
 - In: the M0 specification and spike checklist that must answer the open questions before implementation (`SPEC.md` §15.1).
-- Out: host implementation, scaffolding and deployment until the user asks and M0 answers the open questions (`AGENTS.md`).
+- Out: host deployment and publishing; implementation is in progress under `changes/change-host-v1/`.
 - Out: server-side or headless-browser execution, a visible editor/playground in embedded mode, persistence, accounts or quotas (`SPEC.md` §3.2).
 - Out: applying generated results to a document, workspace access, file reads/writes or Exo SDK use inside the host (`SPEC.md` §3.2).
 
