@@ -8,10 +8,13 @@ import {
   validateCancel,
   validateCreateSession,
   validateDispose,
+  validateErrorMessage,
   validateHostInit,
   validateReady,
   validateResult,
   validateRun,
+  validateSessionExpired,
+  validateSessionReady,
   validateValues,
 } from '../src/index.js';
 
@@ -269,6 +272,65 @@ describe('result', () => {
       error: { code: 'made-up', message: 'no', retryable: false },
     });
     expect(unknown.ok).toBe(false);
+  });
+});
+
+describe('session and error messages', () => {
+  const runtime = {
+    name: 'three',
+    version: '0.180.0',
+    revision: '180',
+    abi: 'tenon-generator-v1',
+  };
+
+  it('accepts sessionReady and rejects a bad hash', () => {
+    const ready = validateSessionReady({
+      type: 'sessionReady',
+      requestId: 'request-1',
+      sessionId: 'session-1',
+      sourceSha256: SHA,
+      runtime,
+      warnings: [],
+    });
+    expect(ready.ok).toBe(true);
+    expect(
+      validateSessionReady({
+        type: 'sessionReady',
+        requestId: 'request-1',
+        sessionId: 'session-1',
+        sourceSha256: 'bad',
+        runtime,
+        warnings: [],
+      }).ok,
+    ).toBe(false);
+  });
+
+  it('accepts disposed and sessionExpired messages', () => {
+    expect(validateDispose({ type: 'dispose', sessionId: 's' }).ok).toBe(true);
+    expect(
+      validateSessionExpired({ type: 'sessionExpired', sessionId: 's' }).ok,
+    ).toBe(true);
+    expect(validateSessionExpired({ type: 'sessionExpired' }).ok).toBe(false);
+  });
+
+  it('accepts a documented error and rejects an unknown code', () => {
+    expect(
+      validateErrorMessage({
+        type: 'error',
+        code: 'busy',
+        message: 'busy',
+        retryable: true,
+        requestId: 'request-1',
+      }).ok,
+    ).toBe(true);
+    expect(
+      validateErrorMessage({
+        type: 'error',
+        code: 'not-real',
+        message: 'bad',
+        retryable: false,
+      }).ok,
+    ).toBe(false);
   });
 });
 

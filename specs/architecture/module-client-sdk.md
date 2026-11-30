@@ -1,8 +1,8 @@
 # Module: Client SDK
 
-Purpose: public embedder API that hides iframe and `MessageChannel` details. | Code: none — specified in `SPEC.md` §11.
+Purpose: public embedder API that hides iframe and `MessageChannel` details. | Code: `packages/sdk/`.
 
-**Status:** specification only.
+**Status:** implemented for the v1 client and Web Component (stage 06).
 
 ## Responsibilities
 
@@ -24,12 +24,14 @@ Purpose: public embedder API that hides iframe and `MessageChannel` details. | C
 
 - The SDK is the public API; raw `postMessage` is not (`SPEC.md` §11; D-08).
 - It must not fetch source itself unless explicitly asked; source acquisition remains the embedder's responsibility (`SPEC.md` §11).
-- It should validate output again before parsing, as defense in depth (`SPEC.md` §11; D-12).
-- It must reject pending runs and clean up the port/iframe on dispose or removal (`SPEC.md` §11).
+- It validates the returned GLB with `@tenon/output-validator` before resolving, as defense in depth (`SPEC.md` §11; D-12).
+- It rejects pending/active work and cleans up the port/iframe on dispose or removal (`SPEC.md` §11).
+- `packages/sdk/src/client.ts` owns the iframe/port/handshake and request/run maps; `session.ts` owns latest-wins coalescing; `web-component.ts` is a separate export so Node imports do not evaluate `HTMLElement`.
+- Debug events contain only direction, message type and request/run/session IDs; source and values are never included.
 
 ## Dependencies (optional)
 
-- Uses: host broker, browser iframe/`MessageChannel` APIs.
+- Uses: host broker, `@tenon/protocol`, `@tenon/output-validator`, browser iframe/`MessageChannel` APIs.
 - Used by: embedder apps, first `exo-gltf` (`SPEC.md` §12).
 
 ## Decisions (optional)

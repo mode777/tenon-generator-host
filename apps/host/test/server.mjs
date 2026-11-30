@@ -114,10 +114,13 @@ export async function startServer({ port = DEFAULT_PORT } = {}) {
       await sendFile(res, path.join(distRoot, 'v1/harness.html'), { csp: HARNESS_CSP }, method);
       return;
     }
-    if (pathname === '/v1/broker-harness.html') {
+    if (
+      pathname === '/v1/broker-harness.html' ||
+      pathname === '/v1/sdk-harness.html'
+    ) {
       await sendFile(
         res,
-        path.join(distRoot, 'v1/broker-harness.html'),
+        path.join(distRoot, pathname.slice(1)),
         { csp: brokerHarnessCsp(`http://127.0.0.1:${server.address().port}`) },
         method,
       );

@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** specification, M0 spike, foundation packages, execution realm, output validator and host broker; SDK and sample embedder are in progress (`SPEC.md`, `changes/change-host-v1/`).
+**Status:** specification, M0 spike, foundation packages, execution realm, output validator, host broker and SDK; sample embedder and acceptance suite are in progress (`SPEC.md`, `changes/change-host-v1/`).
 
 ## Context
 
@@ -36,7 +36,7 @@
 | `@tenon/output-validator` | GLB container/JSON/content validation, stats and hash (`SPEC.md` §8.5; D-16) | `@tenon/protocol` | `packages/output-validator/` |
 | Execution realm | Sandboxed document: blob import, entry call, ABI/material checks, GLTF export and transferred result (`SPEC.md` §§6.2, 8.2-8.3) | `@tenon/protocol`; `@tenon/runtime-three`; import map | `apps/host/src/execution/`; `apps/host/v1/execution.html` |
 | Host broker | Implemented trusted static app: handshake/transport, session manager, source verifier, execution supervisor, output validator integration and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/runtime-three`; `@tenon/output-validator`; execution realm | `apps/host/src/host/`; `apps/host/v1/embed.html`; `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
-| Client SDK / Web Component | Public embedder API; iframe and port lifecycle; run coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
+| Client SDK / Web Component | Implemented public embedder API; iframe and port lifecycle; latest-wins coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `packages/sdk/`; `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
 | `TENON_generator` extension | Canonical glTF payload, parameter model, ABI and isolated-output contract (`TENON_generator.md`) | glTF 2.0; ESM; three.js `0.180.0`; SHA-256 | `TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`; [module-tenon-generator-extension.md](module-tenon-generator-extension.md) |
 
 ## Other concerns

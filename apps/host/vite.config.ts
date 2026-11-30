@@ -17,6 +17,9 @@ export default defineConfig({
         brokerHarness: fileURLToPath(
           new URL('./v1/broker-harness.html', import.meta.url),
         ),
+        sdkHarness: fileURLToPath(
+          new URL('./v1/sdk-harness.html', import.meta.url),
+        ),
       },
     },
   },

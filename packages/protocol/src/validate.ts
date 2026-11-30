@@ -6,6 +6,8 @@ import {
   type CancelMessage,
   type CreateSessionMessage,
   type DisposeMessage,
+  type DisposedMessage,
+  type ErrorMessage,
   type GeneratorDescriptor,
   type GeneratorSource,
   type GlbStats,
@@ -18,7 +20,9 @@ import {
   type RuntimeDescriptor,
   type RuntimeProfile,
   type Scalar,
+  type SessionExpiredMessage,
   type SessionOptions,
+  type SessionReadyMessage,
   type ValuePair,
 } from './types.js';
 
@@ -283,6 +287,83 @@ export function validateCreateSession(
       message.options = expectOptions(record.options, 'createSession.options');
     }
     return message;
+  });
+}
+
+function expectWarnings(value: unknown, path: string): string[] {
+  if (value === undefined) return [];
+  return expectArray(value, path).map((item, index) =>
+    expectString(item, `${path}[${index}]`),
+  );
+}
+
+export function validateSessionReady(input: unknown): Validation<SessionReadyMessage> {
+  return attempt(() => {
+    const record = expectRecord(input, 'sessionReady');
+    check(record.type === 'sessionReady', 'message.type must be "sessionReady"');
+    const requestId = expectString(record.requestId, 'sessionReady.requestId');
+    const sessionId = expectString(record.sessionId, 'sessionReady.sessionId');
+    const sourceSha256 = expectString(record.sourceSha256, 'sessionReady.sourceSha256', {
+      min: 64,
+      max: 64,
+    });
+    check(
+      isLowercaseSha256(sourceSha256),
+      'sessionReady.sourceSha256 must be 64 lowercase hex characters',
+    );
+    const runtime = expectRuntimeProfile(record.runtime, 'sessionReady.runtime');
+    const warnings = expectWarnings(record.warnings, 'sessionReady.warnings');
+
+    const message: SessionReadyMessage = {
+      type: 'sessionReady',
+      requestId,
+      sessionId,
+      sourceSha256,
+      runtime,
+      warnings,
+    };
+    if (record.license !== undefined) {
+      message.license = expectLicense(record.license, 'sessionReady.license');
+    }
+    if (record.provenance !== undefined) {
+      message.provenance = expectProvenance(record.provenance, 'sessionReady.provenance');
+    }
+    return message;
+  });
+}
+
+export function validateDisposed(input: unknown): Validation<DisposedMessage> {
+  return attempt(() => {
+    const record = expectRecord(input, 'disposed');
+    check(record.type === 'disposed', 'message.type must be "disposed"');
+    const sessionId = expectString(record.sessionId, 'disposed.sessionId');
+    return { type: 'disposed', sessionId };
+  });
+}
+
+export function validateSessionExpired(input: unknown): Validation<SessionExpiredMessage> {
+  return attempt(() => {
+    const record = expectRecord(input, 'sessionExpired');
+    check(record.type === 'sessionExpired', 'message.type must be "sessionExpired"');
+    const sessionId = expectString(record.sessionId, 'sessionExpired.sessionId');
+    return { type: 'sessionExpired', sessionId };
+  });
+}
+
+export function validateErrorMessage(input: unknown): Validation<ErrorMessage> {
+  return attempt(() => {
+    const record = expectRecord(input, 'error');
+    check(record.type === 'error', 'message.type must be "error"');
+    const code = record.code;
+    check(isErrorCode(code), 'error.code must be a documented error code');
+    const message = expectString(record.message, 'error.message');
+    const retryable = expectBoolean(record.retryable, 'error.retryable');
+    const error: ErrorMessage = { type: 'error', code, message, retryable };
+    const requestId = expectOptionalString(record, 'requestId', 'error');
+    if (requestId !== undefined) error.requestId = requestId;
+    const sessionId = expectOptionalString(record, 'sessionId', 'error');
+    if (sessionId !== undefined) error.sessionId = sessionId;
+    return error;
   });
 }
 
