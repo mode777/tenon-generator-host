@@ -1,0 +1,844 @@
+# TENON Generator Host — System Specification
+
+**Status:** Draft 0.1
+**Date:** 2026-11-30
+**Repository:** <https://github.com/mode777/tenon-generator-host>
+**Related:** `exo-gltf` D-17/D-19, `tenon` generator model,
+`exo-polyfork` `TENON_generator` export
+
+## 1. Summary
+
+The TENON Generator Host ("the host") is a standalone, publicly hostable web
+application that executes a `TENON_generator` JavaScript ESM module with a
+parameter object and returns a binary glTF (GLB). Embedders use it through an
+invisible cross-origin iframe and a versioned `MessageChannel` protocol. A host
+instance can run one generator once, or keep a session and run the same
+generator with new parameter values repeatedly.
+
+The host is a runtime, not an editor. It does not read or write workspaces,
+does not own consent UI, does not persist data, and does not mutate glTF
+documents. The Exo `exo-gltf` plugin is the first consumer.
+
+## 2. Motivation
+
+- Reuse the generator runtime from any web app without each app bundling
+  three.js, an exporter, a sandbox and a validator.
+- Centralize the pinned runtime, ABI and output validation.
+- Avoid re-creating an iframe and re-importing the runtime for every parameter
+  change.
+- Keep untrusted generator code out of the embedder's origin.
+- Preserve the current security model: source is fetched and hash-verified by
+  the trusted embedder; execution is opaque-origin and network-denied; output is
+  validated before use.
+
+## 3. Scope
+
+### 3.1 In scope (v1)
+
+- A static, client-side host app served from a dedicated HTTPS origin.
+- Invisible iframe embedding with `sandbox="allow-scripts"` and a
+  self-sandboxing CSP response header.
+- A versioned protocol over a private `MessageChannel`.
+- Session lifecycle: create, run, cancel, dispose.
+- One pinned runtime profile: three.js `0.180.0` with the TENON v1 ABI.
+- Source text + SHA-256 from the embedder; the host re-verifies.
+- GLB output with validation and metadata.
+- A client SDK / Web Component that hides iframe and protocol details.
+- Self-hosted deployment of the same static build.
+- Exo `exo-gltf` integration as a consumer.
+
+### 3.2 Out of scope (v1)
+
+- Server-side or headless-browser execution.
+- Arbitrary library URLs or import maps.
+- Persistent storage, accounts, cookies, quotas.
+- A visible editor/playground UI in embedded mode. A separate debug playground
+  MAY exist.
+- General geometry formats or non-three.js generators.
+- Applying generated results to a document; the host returns data only.
+- Workspace access, file reads/writes, Exo SDK use.
+- A public registry of generators (considered later).
+- Resident execution realms (considered later).
+- Mobile-specific support; desktop browsers are the target.
+
+## 4. Terminology
+
+| Term | Meaning |
+|---|---|
+| Embedder | The trusted web app that creates the iframe and owns consent. |
+| Host / broker | The trusted static app served from the dedicated origin. |
+| Execution realm | A nested opaque-origin iframe that imports and runs generator code. |
+| Session | A host-side object holding one generator descriptor and its runtime profile; can run many times. |
+| Run | One invocation of the generator with a values object, producing one GLB. |
+| Runtime profile | A pinned set of libraries and an ABI, e.g. `three@0.180.0` + `tenon-generator-v1`. |
+| Source | The generator ESM text, plus its SHA-256 and optional URL/origin metadata. |
+| Values | A parameter object containing only string, finite number or boolean values. |
+| Result | A validated GLB plus stats, warnings and metadata. |
+
+## 5. System context
+
+### 5.1 Actors
+
+- **Embedder app** (e.g. `exo-gltf`): owns the user, consent, source
+  acquisition, and use of the result.
+- **Host**: trusted runtime broker; validates protocol/source/output; owns
+  execution isolation.
+- **Execution realm**: untrusted; runs the generator; has no network, storage or
+  parent DOM access.
+- **Runtime catalog**: static, versioned assets served by the host.
+- **Generator author**: supplies source and metadata; not trusted by the host.
+
+### 5.2 Trust boundaries
+
+```text
+Trusted embedder
+  |  MessageChannel (protocol)
+  v
+Trusted host (dedicated origin)
+  |  postMessage / nested iframe
+  v
+Untrusted execution realm (opaque origin, no network, no storage)
+```
+
+- The embedder trusts the host origin to behave correctly and to validate
+  output.
+- The host does not trust the generator source or the embedder's values.
+- The execution realm trusts nothing and receives only source/entry/values.
+- The host never executes generator source in its own realm.
+
+### 5.3 Deployment topology
+
+```text
+https://<host-origin>/v1/embed.html              host document (CSP sandbox)
+https://<host-origin>/v1/execution.html          execution realm document
+https://<host-origin>/v1/assets/...              immutable host JS/CSS
+https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
+```
+
+- The host origin MUST be dedicated to the host; it MUST NOT share an origin
+  with the embedder, the Exo plugin, or unrelated apps.
+- A path on a shared origin is not sufficient isolation.
+- Self-hosted deployments use the same layout under their own origin.
+
+## 6. Architecture
+
+### 6.1 Components
+
+- **Handshake/transport**: private `MessagePort`; protocol validation; request
+  IDs.
+- **Session manager**: creates/disposes sessions; enforces one active run per
+  session; idle expiry.
+- **Source verifier**: UTF-8 re-encoding, size, SHA-256; no fetching.
+- **Execution supervisor**: creates a fresh execution realm per run; sends
+  source/entry/values; enforces timeouts; destroys the realm on completion,
+  cancel, timeout or error.
+- **Runtime loader**: serves pinned runtime profiles; reports revision and
+  supported ABI.
+- **Output validator**: parses GLB container/JSON; rejects external URIs,
+  unsupported extensions, animations, extras, TENON recursion, oversized
+  structures; computes stats.
+- **Result channel**: transfers the GLB `ArrayBuffer` and metadata.
+
+### 6.2 Execution model
+
+- The host document is warm and long-lived for a session.
+- Each run MUST execute in a fresh nested iframe with an opaque origin. The host
+  MUST destroy that iframe after the run.
+- The host MUST NOT reuse a realm across runs in v1. This prevents generator
+  globals, module state, timers and memory from leaking into later runs.
+- A future `resident` mode MAY be added for trusted/hash-pinned generators; it
+  is not v1.
+- Cancellation and timeout MUST destroy the execution realm; JavaScript in a
+  realm cannot be interrupted reliably.
+
+### 6.3 Why a nested realm?
+
+- The host origin may contain host code and static assets. Generator code must
+  not share that origin.
+- The embedder may forget to sandbox the host iframe. The host's own CSP
+  `sandbox` header protects it; the nested realm is a second layer.
+- Sandbox flags propagate to nested frames, so the execution realm cannot escape
+  the host's sandbox.
+
+## 7. Security and isolation
+
+### 7.1 Opaque-origin execution
+
+- The execution realm iframe MUST be created with `sandbox="allow-scripts"`.
+- It MUST NOT include `allow-same-origin`.
+- It MUST NOT include `allow-forms`, `allow-popups`, `allow-top-navigation`,
+  `allow-downloads`, `allow-modals`, `allow-pointer-lock`,
+  `allow-presentation`, or `allow-storage-access-by-user-activation`.
+- The host document itself MUST be served with a CSP `sandbox allow-scripts`
+  response header so it is opaque even if the embedder omits the `sandbox`
+  attribute.
+- The effective sandbox flags are the union of the CSP and iframe flags; an
+  embedder MUST NOT be able to relax the host's CSP sandbox.
+
+### 7.2 Storage denial
+
+The execution realm MUST NOT have access to:
+
+- `localStorage`, `sessionStorage`
+- `indexedDB`
+- `document.cookie`
+- CacheStorage / `caches`
+- service workers
+- `SharedWorker`
+- the embedder's or host's `BroadcastChannel` channels
+- the parent/top DOM or storage
+
+The host MUST NOT grant `allow-same-origin` to obtain storage. The host MUST be
+stateless: in-memory state and HTTP cache only.
+
+### 7.3 Network denial
+
+The host document and the execution realm MUST serve strict CSPs. The host CSP
+MUST allow the nested execution realm, while the execution realm denies further
+frames.
+
+Host document (`/v1/embed.html`):
+
+```text
+default-src 'none';
+script-src 'self' blob:;
+img-src 'none';
+style-src 'none';
+connect-src 'none';
+frame-src 'self' blob:;
+worker-src 'none';
+base-uri 'none';
+form-action 'none';
+object-src 'none';
+media-src 'none';
+font-src 'none';
+sandbox allow-scripts;
+frame-ancestors *;
+```
+
+Execution realm (`/v1/execution.html`):
+
+```text
+default-src 'none';
+script-src 'self' blob:;
+img-src blob: data:;
+style-src 'none';
+connect-src 'none';
+frame-src 'none';
+worker-src 'none';
+base-uri 'none';
+form-action 'none';
+object-src 'none';
+media-src 'none';
+font-src 'none';
+sandbox allow-scripts;
+```
+
+- The host MUST NOT fetch generator source in v1.
+- The host MUST NOT load arbitrary library URLs.
+- The execution realm MUST NOT be able to exfiltrate via `fetch`, XHR,
+  WebSocket, `sendBeacon`, images, scripts, styles, forms or nested frames.
+- CSP is the network boundary; sandbox is the storage/DOM boundary. Both are
+  required.
+
+### 7.4 Dedicated origin
+
+- The host MUST be served from a dedicated origin, e.g.
+  `https://generator.example`.
+- It MUST NOT be served from a path on the embedder's origin or on a shared
+  multi-app origin such as `mode777.github.io`.
+- The host SHOULD NOT set cookies, use authentication, or store user data.
+- `localStorage` is per-origin, not per-path; a path is not an isolation
+  boundary.
+
+### 7.5 Consent
+
+- The host MUST NOT execute a generator on load.
+- The host MUST require an explicit `createSession`/`run` message from the
+  embedder.
+- The embedder owns the user consent UI. It SHOULD show source kind/origin,
+  SHA-256, runtime, license and provenance before the first run.
+- The host MUST return session metadata (source hash, runtime, license,
+  provenance, warnings) to help the embedder display consent.
+- The host MUST NOT claim that a hash makes a generator trusted; the hash is
+  integrity, not trust.
+
+### 7.6 Resource limits and abuse
+
+- The host MUST enforce source size, output size, values count and run timeout.
+- The host MUST destroy the execution realm on timeout/cancel.
+- Browser iframes do not provide hard memory or CPU limits; the specification
+  MUST document this. Hard limits require a server-side sandbox and are out of
+  scope for v1.
+- A public any-generator host is a code-execution endpoint. For a beta, the
+  operator SHOULD use an embedder allowlist (`frame-ancestors`) or a generator
+  registry. Fully public access is a product decision.
+- The host SHOULD coalesce runs at the client SDK level (one active run per
+  session; latest-wins). Static hosting cannot enforce quotas; quotas require a
+  backend and are out of scope.
+
+### 7.7 Threat model
+
+| Threat | Mitigation |
+|---|---|
+| Malicious generator reads host/embedder storage | Opaque origin; no `allow-same-origin`; no storage APIs |
+| Malicious generator reads parent DOM | Opaque origin; cross-origin SOP; no parent access |
+| Malicious generator exfiltrates data | `connect-src 'none'`; strict `img-src`/`script-src`/`form-action`; no network |
+| Generator navigates top / opens popups / downloads | Sandbox without those tokens |
+| Generator returns malicious GLB | Output validation; size/structure/URI/extension checks; embedder/SDK limits |
+| Compromised host serves malicious code | Dedicated origin; no secrets; versioned static deploy; self-host option; client can pin a version |
+| Embedder forgets sandbox | Host self-sandboxes via CSP `sandbox` header |
+| Host shares origin with other apps | Dedicated origin requirement |
+| Malicious embedder sends huge/malformed messages | Protocol validation; limits; timeout; no host storage |
+| Browser extension bypasses sandbox | Out of scope; sandbox is a web-platform boundary, not an extension boundary |
+
+## 8. Generator contract
+
+### 8.1 Source
+
+- Format: `javascript-esm`.
+- Format version: `1`.
+- Source is a UTF-8 string, at most 2 MiB in UTF-8 bytes.
+- The embedder fetches or reads the source, decodes it as strict UTF-8, and
+  computes SHA-256 over the exact UTF-8 bytes. The host receives the text and
+  the lowercase SHA-256.
+- The host MUST re-encode the text as UTF-8, verify the byte size, and verify
+  the SHA-256 before execution. A text whose re-encoding does not reproduce the
+  declared hash MUST be rejected.
+- A URL is metadata for consent/display; the host MUST NOT fetch it in v1.
+- Inline source and URL source are both supported as metadata; the text is
+  authoritative.
+- Source MUST be imported via a fresh blob module URL per run; it MUST NOT be
+  interpolated into HTML. The host MUST revoke the blob URL after the run.
+
+### 8.2 Runtime profile
+
+- v1 profile: `three@0.180.0`, revision `180`, ABI `tenon-generator-v1`.
+- The generator declares `runtime: {name: "three", version: "0.180.0"}`.
+- The host MUST reject an unsupported runtime name/version with a stable error.
+- The runtime profile is selected by the session; it is not chosen by the
+  generator at runtime.
+- The host MUST report the runtime revision in `ready`/`sessionReady`/`result`.
+- Future profiles are additive; the host advertises them in `ready`.
+
+### 8.3 ABI
+
+- The generator module exports the entry function by name (`entry`) or as
+  `default`.
+- The function receives one data object (null prototype) of scalar values and
+  returns a three.js `Object3D` or a Promise of one.
+- The return MUST NOT be a `Scene`.
+- The object MUST NOT contain `ShaderMaterial`/`RawShaderMaterial`.
+- The object MUST NOT contain animations.
+- The object MUST NOT contain `extras`.
+- The object MUST NOT contain `TENON_generator` (no recursion).
+- The object MUST NOT reference external URIs.
+- The host MUST clear `userData` on every object before export.
+- The exported GLB MUST contain exactly one root node under the scene; the
+  client preview expects one root.
+- The exporter uses binary GLB, `trs: true`, `onlyVisible: false`,
+  `includeCustomExtensions: false`, `maxTextureSize: 2048`.
+- Generators SHOULD NOT create renderers or GPU resources; the host does not
+  provide a rendering surface.
+- The ABI is three.js-specific in v1. A renderer-agnostic ABI is out of scope.
+
+### 8.4 Imports and libraries
+
+- v1 allowlist:
+  - `three`
+  - `three/addons/exporters/GLTFExporter.js`
+  - `three/addons/geometries/ConvexGeometry.js`
+  - `three/addons/utils/BufferGeometryUtils.js`
+- The generator MUST NOT use relative, absolute-path or URL imports.
+- The generator MUST NOT use `import.meta`, dynamic `import()`, `eval` or
+  `new Function`.
+- The payload's `generator.imports` is informational in v1; the host MUST NOT
+  fetch it.
+- A generator that needs another library MUST bundle it into its source; the
+  bundle hash covers it. A future runtime catalog MAY add reviewed libraries.
+
+### 8.5 Output
+
+- Output format: GLB (`model/gltf-binary`), glTF 2.0.
+- Maximum GLB size: 8 MiB.
+- The host MUST validate before returning:
+  - GLB container and JSON chunk
+  - JSON chunk size
+  - `asset.version === "2.0"`
+  - one buffer at most; the buffer MUST be the GLB BIN chunk, not a URI
+  - no external buffer/image URIs; image `data:` URIs MAY be accepted only with
+    PNG, JPEG, WebP or KTX2 MIME types, never SVG/HTML
+  - supported extensions only; no `TENON_generator`
+  - no animations
+  - no `extras`
+  - node/mesh/primitive/triangle/material/texture/image/accessor limits
+  - a valid scene
+  - bounded JSON depth and no prototype-polluting keys
+- The host MUST return `stats`, `warnings`, `extensionsUsed`,
+  `extensionsRequired`, `runtimeRevision`, `sourceSha256`, and
+  `outputSha256`.
+- The host MUST NOT return HTML, JavaScript, SVG or arbitrary files. Only
+  validated GLB.
+- The embedder/SDK SHOULD enforce its own output limit and validate before
+  parsing (defense in depth).
+
+### 8.6 Limits
+
+| Limit | v1 default |
+|---|---|
+| Source bytes | 2 MiB |
+| GLB bytes | 8 MiB |
+| Values entries | 256 |
+| Value types | string, finite number, boolean |
+| Load timeout | 5 s |
+| Run timeout | 12 s |
+| Session idle timeout | 5 min (host may choose) |
+| Active runs per session | 1 |
+| Execution realm reuse | none (fresh per run) |
+| JSON chunk | 2 MiB |
+| Nodes | 20,000 |
+| Meshes | 2,000 |
+| Primitives | 10,000 |
+| Triangles | 2,000,000 |
+| Materials | 1,000 |
+| Textures | 64 |
+| Images | 64 |
+| Accessors | 50,000 |
+
+The host MAY enforce stricter limits; it MUST report its limits in `ready`.
+
+## 9. Protocol
+
+### 9.1 Transport
+
+- The embedder creates the host iframe and waits for `load`.
+- The embedder creates a `MessageChannel` and transfers `port2` to the host with
+  an initial `host-init` message.
+- The host MUST verify `event.source === window.parent` for `host-init`.
+- The host MUST refuse `host-init` when `window.parent === window` unless a
+  debug mode is explicitly enabled.
+- The host MUST accept `host-init` only once.
+- The embedder MAY use `*` as `targetOrigin` for `host-init`; the private port is
+  the security boundary. If the host is not opaque, the embedder SHOULD use the
+  host origin.
+- The host MAY check `event.origin` against an embedder allowlist for
+  `host-init`, but it MUST still verify `event.source === window.parent` and use
+  the private port. Do not rely on origin alone.
+- All subsequent messages use the private port. `window.postMessage` is not used
+  for run traffic.
+- The host MUST ignore messages from other sources/ports.
+- The host MUST validate every message shape and reject unknown/malformed
+  messages with a stable error.
+- The protocol MUST use request IDs; results MUST echo the request/run ID.
+- GLB buffers MUST be transferred, not copied. Source text is structured-cloned,
+  not transferred; the embedder may reuse it.
+- The handshake SHOULD include a nonce; the host MUST echo it in `ready`.
+
+### 9.2 Handshake
+
+```text
+embedder -> host (window.postMessage, port2 transfer)
+  { type: "host-init", protocol: 1, nonce: string }
+
+host -> embedder (port)
+  { type: "ready", protocol: 1, nonce: string, hostVersion, runtimes: [...],
+    limits, features, runtimeError?: string }
+```
+
+- `ready` MUST include the host build version, protocol version, runtime
+  profiles, limits and feature flags.
+- If the host cannot load its runtime, it MUST still report `ready` with
+  `runtimeError` or return a structured error.
+- The embedder MUST time out the handshake and remove the iframe on failure.
+
+### 9.3 Messages
+
+| Direction | Type | Purpose |
+|---|---|---|
+| embedder -> host | `host-init` | Initial port transfer |
+| host -> embedder | `ready` | Protocol/runtime/limits |
+| embedder -> host | `createSession` | Create a session with source/runtime/metadata |
+| host -> embedder | `sessionReady` | Session accepted; runtime revision/warnings |
+| embedder -> host | `run` | Run with values |
+| host -> embedder | `progress` | Optional phase update |
+| host -> embedder | `result` | GLB + stats or error |
+| embedder -> host | `cancel` | Cancel a run; destroy realm |
+| embedder -> host | `dispose` | Dispose session |
+| host -> embedder | `disposed` | Session disposed |
+| host -> embedder | `error` | Protocol/session/host error |
+| host -> embedder | `sessionExpired` | Idle timeout; client must recreate |
+
+`createSession` fields:
+
+```text
+{
+  type: "createSession",
+  requestId: string,
+  generator: {
+    format: "javascript-esm",
+    formatVersion: 1,
+    entry: string,
+    source: {
+      text: string,
+      sha256: string,
+      kind: "inline" | "url",
+      url?: string,
+      origin?: string
+    },
+    runtime: { name: "three", version: "0.180.0" },
+    license?: { name, url?, notice?, spdx? },
+    provenance?: { assetId?, title?, url?, metadata? },
+    metadata?: object
+  },
+  options?: {
+    isolation?: "fresh",     // v1 only
+    idleTimeoutMs?: number
+  }
+}
+```
+
+`run` fields:
+
+```text
+{
+  type: "run",
+  sessionId: string,
+  runId: string,
+  values: Array<[string, string | number | boolean]>
+}
+```
+
+`result` fields:
+
+```text
+{
+  type: "result",
+  runId: string,
+  ok: true,
+  glb: ArrayBuffer,
+  stats: { nodes, meshes, primitives, triangles, materials, textures, images },
+  extensionsUsed: string[],
+  extensionsRequired: string[],
+  warnings: string[],
+  runtimeRevision: string,
+  sourceSha256: string,
+  outputSha256: string
+}
+```
+
+or
+
+```text
+{ type: "result", runId, ok: false, error: { code, message, retryable } }
+```
+
+Values rules:
+
+- Keys MUST match `^[A-Za-z_][A-Za-z0-9_.-]*$`, be at most 128 characters, and
+  be unique.
+- Values MUST be strings, finite numbers or booleans. No null, arrays, objects
+  or `undefined`.
+- The host MUST build the generator input object with a null prototype.
+- Metadata strings MUST be bounded and rendered as text, never HTML.
+
+### 9.4 Session lifecycle
+
+```text
+created -> ready -> running -> ready -> ... -> disposed
+                    |
+                    +-> run error (result ok:false; session returns to ready)
+                    +-> expired (idle)
+```
+
+- `createSession` verifies source/runtime and returns `sessionReady`; it does
+  not execute the generator.
+- `sessionReady` MUST echo the accepted source SHA-256 and runtime profile, and
+  SHOULD echo license/provenance for consent display.
+- A session holds source text/hash, entry, runtime profile and metadata in
+  memory.
+- `run` creates a fresh execution realm, imports the module, calls the entry,
+  exports/validates GLB, destroys the realm, returns `result`.
+- One active run per session. A second `run` while busy MUST return `busy`; the
+  client SDK SHOULD coalesce to latest values.
+- `cancel` destroys the active realm and returns `cancelled`. A cancel for an
+  unknown/completed run is a no-op.
+- `dispose` destroys any active realm and clears source/metadata; idempotent.
+- Idle sessions expire; the host sends `sessionExpired`; the client must
+  recreate.
+- A session ID is opaque and MUST NOT be reused after disposal.
+
+### 9.5 Error taxonomy
+
+| Code | Meaning |
+|---|---|
+| `protocol` | Malformed/unknown message |
+| `protocol-unsupported` | Unsupported protocol major |
+| `host-load` | Host iframe failed to load |
+| `host-ready-timeout` | Handshake timeout |
+| `session-unknown` | Unknown session ID |
+| `session-expired` | Idle timeout |
+| `session-disposed` | Session already disposed |
+| `busy` | Run already active |
+| `cancelled` | Run cancelled |
+| `timeout` | Run exceeded its time limit |
+| `source-missing` | No source text |
+| `source-size` | Source exceeds limit |
+| `source-hash` | SHA-256 mismatch |
+| `runtime-unsupported` | Runtime profile unavailable |
+| `runtime-load` | Runtime assets failed to load |
+| `import` | Generator module failed to import |
+| `entry-missing` | Entry export missing/not a function |
+| `generator` | Generator threw |
+| `abi-output` | Returned value is not an Object3D |
+| `abi-scene` | Returned a Scene |
+| `material` | Unsupported ShaderMaterial |
+| `export` | GLTFExporter failed |
+| `output-size` | GLB exceeds limit |
+| `output-invalid` | Invalid GLB/JSON |
+| `output-uri` | External URI |
+| `output-extension` | Unsupported extension |
+| `output-animations` | Animations present |
+| `output-extras` | Extras present |
+| `output-structure` | Structure limit exceeded |
+| `internal` | Host bug/unexpected failure |
+
+Errors MUST be stable, documented, and safe to display. They MUST NOT include
+host paths, stack traces with secrets, or raw source.
+
+### 9.6 Versioning
+
+- Protocol major: `1`. A host MUST reject an unsupported major.
+- Minor additions are backward-compatible; clients MUST ignore unknown optional
+  fields.
+- ABI: `tenon-generator-v1`.
+- Output: glTF 2.0 GLB.
+- Runtime profiles are versioned independently.
+- The host URL SHOULD be versioned (`/v1/`); assets are immutable and
+  content-hashed.
+- The host MUST report its build version and runtime revisions.
+
+## 10. Hosting and deployment
+
+### 10.1 Static hosting
+
+- The host is a static site; no server-side execution in v1.
+- The host MUST be served over HTTPS.
+- The host MUST be served from a dedicated origin.
+- The host MUST be deployed on a platform that supports response headers;
+  GitHub Pages is not sufficient for self-sandboxing or `frame-ancestors`.
+- A self-hosted build MUST be possible from the same source.
+
+### 10.2 Required headers
+
+Host document:
+
+```http
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob:; img-src 'none'; style-src 'none'; connect-src 'none'; frame-src 'self' blob:; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'; frame-ancestors *
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+```
+
+Execution realm:
+
+```http
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob:; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+```
+
+- `frame-ancestors *` for a public host; an allowlist for a beta.
+- `sandbox` and `frame-ancestors` are header-only; they are ignored in
+  `<meta>`.
+- Runtime/static assets SHOULD send `Access-Control-Allow-Origin: *` so module
+  imports work from the opaque origin.
+- Assets SHOULD send `Cross-Origin-Resource-Policy: cross-origin` if COEP is
+  used by an embedder.
+
+### 10.3 Caching and versions
+
+- HTML: `no-cache` or short cache.
+- Assets/runtimes: immutable, content-hashed, long cache.
+- No service worker in embedded mode.
+- Versioned paths (`/v1/`, `/runtimes/three-0.180.0/`).
+- A deployment MUST NOT change behavior under a pinned version path.
+- The host SHOULD publish a build manifest/hash.
+
+### 10.4 Privacy and observability
+
+- The host MUST NOT log, persist or transmit generator source, values, GLB or
+  metadata.
+- The host MUST NOT use third-party analytics in the execution path.
+- If aggregate metrics are collected, they MUST NOT include source/values.
+- The host SHOULD document what the static host/CDN logs (IP, URL, referrer).
+- The host SHOULD provide a privacy policy and terms for public use.
+
+## 11. Client SDK
+
+- The public API is a small client SDK or `<tenon-generator>` Web Component, not
+  raw `postMessage`.
+- The SDK MUST:
+  - create/remove the iframe,
+  - set `sandbox="allow-scripts"`,
+  - transfer the `MessagePort`,
+  - perform the handshake with timeouts and nonce validation,
+  - expose `createSession`, `run`, `cancel`, `dispose`,
+  - coalesce runs to latest values,
+  - transfer GLB buffers,
+  - reject pending runs on dispose/iframe removal,
+  - map host errors to typed errors,
+  - expose consent metadata (source hash, runtime, license, provenance),
+  - document CSP/`frame-src` requirements.
+- The SDK SHOULD support a configurable `src` so the host can be self-hosted.
+- The SDK SHOULD provide a debug mode that keeps the iframe visible/logs
+  protocol events without exposing source/values by default.
+- The SDK MUST NOT fetch source itself unless explicitly asked; source
+  acquisition stays the embedder's responsibility.
+
+## 12. Exo integration (first consumer)
+
+- `exo-gltf` consumes the SDK from a versioned package or vendored build.
+- The plugin keeps its consent UI; it discloses the host origin and that
+  generator source/values are sent to it.
+- The plugin fetches/verifies source as today (D-17) and sends text/hash to the
+  host.
+- The plugin validates output again before preview; preview remains transient
+  (D-19).
+- Sessions are scoped to the open generator panel; dispose on close/file
+  change/disposal.
+- The plugin respects the 20-handler-frame limit: no persistent host/execution
+  iframe per open file.
+- The plugin's manifest permissions/glob do not change.
+- If the host is unavailable, the plugin shows a clear error and keeps the baked
+  preview.
+- A local/self-hosted host build MAY remain a fallback.
+- Changing D-17's hosting/source-acquisition clauses requires a new decision
+  entry in `exo-gltf` before implementation.
+
+## 13. Self-hosted deployment
+
+- The same static build MUST be deployable under any HTTPS origin.
+- Configuration: base path, allowed embedder origins, runtime profiles, limits,
+  branding.
+- Self-hosting MUST NOT require a backend for v1.
+- The build MUST include a README/deployment guide with required headers and
+  CORS.
+- A self-hosted host is the recommended option for sensitive source/values or
+  offline/air-gapped environments.
+
+## 14. Acceptance criteria (v1)
+
+1. A sample embedder loads the host cross-origin, completes the handshake,
+   creates a session, runs the synthetic box generator, receives a valid GLB,
+   and previews it.
+2. The same session runs at least 10 different value sets without reloading the
+   host; each run uses a fresh execution realm.
+3. A source hash mismatch is rejected before execution.
+4. An unsupported runtime is rejected before execution.
+5. A generator that attempts `localStorage`, `document.cookie`, `indexedDB`,
+   `parent.document`, `top.location`, `window.open`, `fetch`, `import()`,
+   `eval` or a Worker fails or is blocked; no host/embedder storage is read or
+   written.
+6. A generator that returns a Scene, ShaderMaterial, animation, extras,
+   external URI, TENON recursion or an oversized GLB is rejected with a stable
+   error.
+7. A hung generator is cancelled/timed out; the execution realm is destroyed;
+   the session can run again.
+8. The host remains opaque when the embedder omits `sandbox` (CSP `sandbox`
+   header works).
+9. The host works in an embedder with a strict `frame-src` that allows only the
+   host origin; it fails clearly when the host origin is not allowed.
+10. No network request is made by the execution realm; the host makes no
+    source/library fetches.
+11. Memory is stable over 20 consecutive runs (no unbounded growth).
+12. The self-hosted build works under a different origin and base path.
+13. Chrome, Firefox and Safari desktop pass the isolation and protocol tests;
+    mobile is best-effort.
+14. Documentation covers embedding, CSP, headers, protocol, errors, limits and
+    self-hosting.
+
+## 15. Roadmap
+
+| Milestone | Outcome |
+|---|---|
+| M0 — Specification and spike | This spec; cross-origin sandbox/CSP/`MessageChannel` spike; measurements |
+| M1 — Extract runtime | Shared runtime/validator/protocol packages; local iframe; `exo-gltf` consumes |
+| M2 — Host broker | Session manager, execution supervisor, SDK; sample embedder |
+| M3 — Hosted beta | Dedicated origin, headers, allowlist, security review, docs |
+| M4 — Public/self-host | Public access or registry, self-host guide, playground |
+
+M0 is this repository. M1 can start in `exo-gltf` or a shared package repo; M2+
+live here.
+
+### 15.1 M0 spike checklist
+
+The spike must answer these before implementation:
+
+- Does `crypto.subtle.digest` work in an opaque, self-sandboxed host document?
+- Does CSP `'self'` match the host's module assets under an opaque origin?
+- Do module imports and import maps work with `Origin: null` and
+  `Access-Control-Allow-Origin: *`?
+- Does a CSP `sandbox` response header remain effective when the iframe has no
+  `sandbox` attribute, and when the iframe has `allow-same-origin`?
+- Does `MessageChannel` + `ArrayBuffer` transfer work across the opaque host and
+  nested execution realm?
+- How long is cold vs. warm host/session startup, and how much memory does a
+  session use over 20 runs?
+- Do `localStorage`, cookies, IndexedDB, CacheStorage, service workers,
+  `SharedWorker`, `parent.document`, `top.location`, popups and downloads fail
+  as expected?
+- Does a malicious generator's `fetch`, `import()`, `img`, `form` and
+  `sendBeacon` get blocked by CSP?
+- Does the host work in Chrome, Firefox and Safari desktop?
+- Does a hidden/offscreen iframe get throttled in a way that affects generation?
+
+## 16. Open questions
+
+1. Is the host a public any-generator service or a curated/allowlisted runtime?
+   This changes abuse/security/ops.
+2. Who are the first external consumers besides `exo-gltf`? Do they need a Web
+   Component, an npm package, or both?
+3. Which runtime versions must be supported, and for how long? Exact `0.180.0`
+   only in v1?
+4. Is a resident execution realm needed for performance, or is warm broker +
+   fresh realm enough?
+5. Should the host understand the full TENON payload/schema, or remain a thin
+   `javascript-esm` runtime with TENON parsing in the client?
+6. Which glTF extensions are allowed in output, and which decoders must
+   consumers have?
+7. Which hosting provider/domain? Who operates it and owns the privacy
+   policy/terms?
+8. Is a public generator registry/signing model desirable?
+9. Is a visible playground needed for generator authors?
+10. Should `exo-gltf` keep a local fallback or always use the host?
+
+## 17. Decision log
+
+| ID | Decision | Status |
+|---|---|---|
+| D-01 | Host is a static, client-side app; no server-side execution in v1 | Proposed |
+| D-02 | Dedicated origin, not a path on a shared origin | Proposed |
+| D-03 | Opaque-origin execution; `sandbox="allow-scripts"`; CSP `sandbox allow-scripts`; no `allow-same-origin` | Proposed |
+| D-04 | Embedder fetches/verifies source; host accepts text + SHA-256 and re-verifies; no host-side fetch | Proposed |
+| D-05 | Fixed runtime catalog; no arbitrary library URLs; `generator.imports` informational | Proposed |
+| D-06 | GLB output; no custom serialization in v1 | Proposed |
+| D-07 | Warm broker + fresh execution realm per run; resident mode deferred | Proposed |
+| D-08 | Client SDK/Web Component is the public API; iframe is implementation | Proposed |
+| D-09 | No storage and no network in the execution realm | Proposed |
+| D-10 | Header-capable host; GitHub Pages insufficient for self-sandboxing | Proposed |
+| D-11 | Host returns data only; no document/workspace writes | Proposed |
+| D-12 | Host validates output; client/SDK enforces its own limits too | Proposed |
+| D-13 | Public beta may use embedder allowlist/registry before fully public | Proposed |
+
+## 18. References
+
+- `exo-gltf` decision register D-17/D-19: local sandbox, pinned runtime,
+  host-owned source, preview-only.
+- `exo-gltf` `plugin/public/tenon-sandbox.html`, `tenon-sandbox.js`.
+- `exo-gltf` `plugin/src/tenon-sandbox.ts`, `tenon-source.ts`,
+  `tenon-output.ts`.
+- `tenon` `docs/technical-decisions.md` generator model.
+- `exo-polyfork` `docs/extension/TENON_generator.md`.
+- HTML Standard: iframe sandboxing.
+- CSP: `sandbox`, `frame-ancestors`.
+- MDN: `<iframe>` sandbox, `Content-Security-Policy: sandbox`.
