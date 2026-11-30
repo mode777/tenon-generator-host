@@ -148,6 +148,9 @@ function expectProvenance(value: unknown, path: string): Provenance {
 
 function expectSource(value: unknown, path: string, limits: Limits): GeneratorSource {
   const record = expectRecord(value, path);
+  if (record.text === undefined || record.text === '') {
+    throw new Invalid('source-missing', `${path}.text is required`);
+  }
   const text = expectString(record.text, `${path}.text`);
   check(
     utf8ByteLength(text) <= limits.sourceBytes,

@@ -25,6 +25,23 @@ const EXECUTION_CSP = [
   "font-src 'none'",
 ].join('; ');
 
+const HOST_CSP = [
+  'sandbox allow-scripts',
+  "default-src 'none'",
+  "script-src 'self' blob:",
+  "img-src 'none'",
+  "style-src 'none'",
+  "connect-src 'none'",
+  "frame-src 'self' blob:",
+  "worker-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "object-src 'none'",
+  "media-src 'none'",
+  "font-src 'none'",
+  'frame-ancestors *',
+].join('; ');
+
 const HARNESS_CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -36,6 +53,20 @@ const HARNESS_CSP = [
   "form-action 'none'",
   "object-src 'none'",
 ].join('; ');
+
+function brokerHarnessCsp(hostOrigin) {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    `frame-src ${hostOrigin}`,
+    "connect-src 'self'",
+    "img-src 'none'",
+    "style-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'",
+  ].join('; ');
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -81,6 +112,19 @@ export async function startServer({ port = DEFAULT_PORT } = {}) {
     const pathname = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`).pathname;
     if (pathname === '/' || pathname === '/v1/harness.html') {
       await sendFile(res, path.join(distRoot, 'v1/harness.html'), { csp: HARNESS_CSP }, method);
+      return;
+    }
+    if (pathname === '/v1/broker-harness.html') {
+      await sendFile(
+        res,
+        path.join(distRoot, 'v1/broker-harness.html'),
+        { csp: brokerHarnessCsp(`http://127.0.0.1:${server.address().port}`) },
+        method,
+      );
+      return;
+    }
+    if (pathname === '/v1/embed.html') {
+      await sendFile(res, path.join(distRoot, 'v1/embed.html'), { csp: HOST_CSP }, method);
       return;
     }
     if (pathname === '/v1/execution.html') {

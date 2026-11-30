@@ -1,8 +1,8 @@
 # Module: Host broker
 
-Purpose: trusted static application that brokers sessions and isolates generator execution. | Code: none — specified in `SPEC.md` §§6, 9-10.
+Purpose: trusted static application that brokers sessions and isolates generator execution. | Code: `apps/host/src/host/`, `apps/host/v1/embed.html`.
 
-**Status:** specification only.
+**Status:** implemented for the v1 broker (stage 05); SDK pending.
 
 ## Responsibilities
 
@@ -30,6 +30,9 @@ Purpose: trusted static application that brokers sessions and isolates generator
 - The host self-sandboxes with a CSP `sandbox allow-scripts` header, so it remains opaque even when the embedder omits the iframe `sandbox` attribute (`SPEC.md` §7.1; D-03).
 - The execution realm authorizes its inline import map with a build-time CSP SHA-256; the hash covers the exact import-map text and must be regenerated when it changes (`SPEC.md` §7.3; D-14; `spikes/m0/report.md`).
 - Host-to-realm transport uses `exec-init`/`exec-ready`/`exec-run`/`exec-result`/`exec-error` over a private port with a nonce and run ID (`apps/host/src/execution-protocol.ts`).
+- `apps/host/src/host/main.ts` owns the handshake, session manager, source/runtime verification, idle timers and disposed/expired tombstones; `execution-supervisor.ts` owns the fresh realm, timeout and cancel path.
+- The host imports `@tenon/runtime-three` constants instead of fetching the runtime manifest; the host CSP `connect-src 'none'` and opaque origin make network reads unavailable.
+- A clamped `runTimeoutMs` query override is available for fast timeout tests; the effective limits are always reported in `ready`.
 - The execution build externalizes `three` and `three/addons/*`, so the generator and `GLTFExporter` share the pinned runtime through the import map (`apps/host/vite.config.ts`).
 - Basic ABI/material checks run in the execution realm; the output validator (`@tenon/output-validator`) then enforces GLB/JSON/content limits, the core-plus-`KHR_materials_unlit` allowlist and computes stats (`packages/output-validator`; D-16).
 - The host must remain stateless: in-memory state and HTTP cache only, no cookies, storage or analytics in the execution path (`SPEC.md` §§7.2, 10.4).

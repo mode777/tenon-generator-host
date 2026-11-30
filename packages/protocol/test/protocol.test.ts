@@ -120,6 +120,14 @@ describe('createSession', () => {
     if (!result.ok) expect(result.error.code).toBe('source-size');
   });
 
+  it('rejects a missing source with source-missing', () => {
+    const result = validateCreateSession(
+      session({ generator: generator({ source: { text: '', sha256: SHA, kind: 'inline' } }) }),
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe('source-missing');
+  });
+
   it('rejects an unknown format and a missing entry', () => {
     const badFormat = validateCreateSession(
       session({ generator: generator({ format: 'wasm' }) }),

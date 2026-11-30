@@ -139,6 +139,9 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
     timings.entryMs = performance.now() - entryStarted;
 
     assertAbi(output);
+    (output as { traverse: (fn: (child: unknown) => void) => void }).traverse((child) => {
+      (child as { userData?: Record<string, unknown> }).userData = {};
+    });
 
     const exportStarted = performance.now();
     let glb: unknown;

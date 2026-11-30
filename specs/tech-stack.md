@@ -14,7 +14,7 @@
 - `packages/protocol` (`@tenon/protocol`) — protocol types, validators, limits, error codes and SHA-256 helpers.
 - `packages/runtime-three` (`@tenon/runtime-three`) — pinned three.js `0.180.0` assets, import-map helper and hash manifest.
 - `packages/output-validator` (`@tenon/output-validator`) — GLB container/JSON/content validation, stats and hash; v1 allowlist is core plus `KHR_materials_unlit`.
-- `apps/host` (`@tenon/host`) — Vite multi-page app; the execution realm exists, the host broker arrives in stage 05. A test harness lives in `apps/host/v1/harness.html`.
+- `apps/host` (`@tenon/host`) — Vite multi-page app with the execution realm, host broker (`v1/embed.html`) and execution/broker test harnesses.
 - Later stages add `packages/sdk`, `packages/test-generators` and `apps/sample-embedder`.
 
 ## Commands
@@ -24,9 +24,10 @@
 - Test all: `npm test`
 - Test one: `npm test -w @tenon/protocol`
 - Lint/typecheck: `npm run typecheck`
-- Run: no host broker yet; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
+- Run: the browser e2e harnesses serve the built host; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
 - Test one package: `npm test -w @tenon/output-validator`
 - Browser e2e (execution realm): `TENON_CDP_URL=… npm run test:e2e -w @tenon/host`; Playwright launch is the default in a browser-capable environment.
+- Browser e2e (broker): `TENON_CDP_URL=… npm run test:e2e:broker -w @tenon/host`.
 
 ## Conventions
 

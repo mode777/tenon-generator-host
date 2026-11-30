@@ -11,8 +11,12 @@ export default defineConfig({
     rollupOptions: {
       external: [/^three($|\/)/],
       input: {
+        embed: fileURLToPath(new URL('./v1/embed.html', import.meta.url)),
         execution: fileURLToPath(new URL('./v1/execution.html', import.meta.url)),
         harness: fileURLToPath(new URL('./v1/harness.html', import.meta.url)),
+        brokerHarness: fileURLToPath(
+          new URL('./v1/broker-harness.html', import.meta.url),
+        ),
       },
     },
   },
