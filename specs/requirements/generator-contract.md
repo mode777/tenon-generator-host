@@ -31,7 +31,7 @@
 
 - `GEN-OUTPUT-VALIDATION` — Validates the GLB before returning it.
   Rationale: A malicious generator can return a crafted container, external references or prototype-polluting JSON (`SPEC.md` §8.5; D-12).
-  The host shall validate the GLB container and JSON chunk, `asset.version === "2.0"`, at most one BIN buffer, no external buffer/image URIs, supported extensions only, no `TENON_generator`, no animations, no `extras`, a valid scene, bounded JSON depth and no prototype-polluting keys.
+  The host shall validate the GLB container and JSON chunk, `asset.version === "2.0"`, at most one BIN buffer, no external buffer/image URIs, supported extensions only (v1: core glTF 2.0 plus `KHR_materials_unlit`), no `TENON_generator`, no animations, no `extras`, a valid scene, bounded JSON depth and no prototype-polluting keys.
   Fit: Each invalid output is rejected with a stable error and never reaches the embedder (`SPEC.md` §14.6).
 
 - `GEN-LIMITS` — Enforces source, input, output and time limits.

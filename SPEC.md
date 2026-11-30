@@ -377,7 +377,8 @@ sandbox allow-scripts;
   - one buffer at most; the buffer MUST be the GLB BIN chunk, not a URI
   - no external buffer/image URIs; image `data:` URIs MAY be accepted only with
     PNG, JPEG, WebP or KTX2 MIME types, never SVG/HTML
-  - supported extensions only; no `TENON_generator`
+  - supported extensions only; the v1 allowlist is core glTF 2.0 plus
+    `KHR_materials_unlit`; no `TENON_generator`
   - no animations
   - no `extras`
   - node/mesh/primitive/triangle/material/texture/image/accessor limits
@@ -859,10 +860,11 @@ The result is **GO** for implementation with the import-map hash amendment.
 | D-13 | Public beta may use embedder allowlist/registry before fully public | Proposed |
 | D-14 | Execution realm authorizes its inline import map with a build-time CSP SHA-256; no unsafe-inline | Proposed |
 | D-15 | TypeScript npm workspace; `@tenon/protocol` and `@tenon/runtime-three`; tsc for libraries, Vite for browser apps | Proposed |
+| D-16 | v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | Proposed |
 
 D-14 was accepted for the M0 implementation on 2026-11-30. D-15 was accepted
-for stage 02 on 2026-11-30. Both remain Proposed until the host implementation
-lands.
+for stage 02 and D-16 for stage 04 on 2026-11-30. They remain Proposed until the
+host implementation lands.
 
 ## 18. References
 
