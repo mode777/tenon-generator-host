@@ -23,6 +23,7 @@
 - GLB output only, validated before return (`SPEC.md` §8.5; D-06, D-12).
 - Warm broker session with a fresh nested realm per run (`SPEC.md` §6.2; D-07).
 - Header-capable host required; GitHub Pages is insufficient (`SPEC.md` §10.1; D-10).
+- The execution realm authorizes its inline import map with a build-time CSP SHA-256; `script-src 'self' blob:` alone blocks it (`SPEC.md` §7.3; D-14; `spikes/m0/report.md`).
 - Browser memory and CPU limits are best-effort; hard isolation is out of scope (`SPEC.md` §7.6).
 - `TENON_generator` is optional and must not be in `extensionsRequired`; the baked mesh is the fallback (`TENON_generator.md` §Extension placement).
 
@@ -61,3 +62,4 @@
 | 2026-11-30 | D-11 Host returns data only; no document or workspace writes | The host is a runtime, not an editor (`SPEC.md` §§1, 3.2) | Host applies results to documents; out of scope (`SPEC.md` §3.2) | Proposed |
 | 2026-11-30 | D-12 Host validates output; client/SDK also enforces limits | Defense in depth before parsing or preview (`SPEC.md` §§8.5, 11) | Trust host output only; rejected (`SPEC.md` §8.5) | Proposed |
 | 2026-11-30 | D-13 Public beta may use an embedder allowlist/registry before fully public access | A public any-generator host is a code-execution endpoint (`SPEC.md` §7.6) | Fully public from day one; deferred product decision (`SPEC.md` §§7.6, 16.1) | Proposed |
+| 2026-11-30 | D-14 Execution realm authorizes its inline import map with a build-time CSP SHA-256; no `unsafe-inline` | The literal `script-src 'self' blob:` blocks the import map in Chromium 131; the hash fixes it without weakening the sandbox (`SPEC.md` §7.3; `spikes/m0/report.md`) | `'unsafe-inline'` (rejected); per-response nonce (requires dynamic headers, conflicts with static v1) | Proposed |

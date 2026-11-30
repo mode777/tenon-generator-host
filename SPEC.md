@@ -224,7 +224,7 @@ Execution realm (`/v1/execution.html`):
 
 ```text
 default-src 'none';
-script-src 'self' blob:;
+script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU=';
 img-src blob: data:;
 style-src 'none';
 connect-src 'none';
@@ -238,6 +238,11 @@ font-src 'none';
 sandbox allow-scripts;
 ```
 
+- The execution-realm CSP MUST authorize its inline import map with the static
+  SHA-256 above (or a nonce if a future build generates one per response).
+  `script-src 'self' blob:` alone blocks the import map in Chromium 131. The
+  hash covers the exact import-map text and MUST be regenerated when that text
+  changes.
 - The host MUST NOT fetch generator source in v1.
 - The host MUST NOT load arbitrary library URLs.
 - The execution realm MUST NOT be able to exfiltrate via `fetch`, XHR,
@@ -646,12 +651,13 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Execution realm:
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob:; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 ```
 
 - `frame-ancestors *` for a public host; an allowlist for a beta.
+- The execution-realm header includes the import-map hash; see §7.3.
 - `sandbox` and `frame-ancestors` are header-only; they are ignored in
   `<meta>`.
 - Runtime/static assets SHOULD send `Access-Control-Allow-Origin: *` so module
@@ -796,6 +802,24 @@ The spike must answer these before implementation:
 - Does the host work in Chrome, Firefox and Safari desktop?
 - Does a hidden/offscreen iframe get throttled in a way that affects generation?
 
+### 15.2 M0 outcome (2026-11-30)
+
+The harness and raw results are in [`spikes/m0/`](spikes/m0/), with the full
+report in [`spikes/m0/report.md`](spikes/m0/report.md).
+
+- Chromium `131.0.6778.264` passed the digest, CSP `'self'`, CSP-sandbox union,
+  `MessageChannel`/`ArrayBuffer`, storage-denial and network-denial checks.
+  Host ready was 21-38 ms; warm runs had an 89.2 ms median; host JS heap grew
+  43,857 bytes over 20 runs; hidden iframes showed no material throttling.
+- The literal execution CSP blocked the inline import map. The CSP now includes
+  the static import-map hash; no `unsafe-inline` or `allow-same-origin` was
+  added.
+- Firefox and WebKit were not available in the M0 environment. Chromium passed;
+  cross-browser verification remains a v1 acceptance risk for the acceptance
+  suite and hosted beta.
+
+The result is **GO** for implementation with the import-map hash amendment.
+
 ## 16. Open questions
 
 1. Is the host a public any-generator service or a curated/allowlisted runtime?
@@ -833,6 +857,10 @@ The spike must answer these before implementation:
 | D-11 | Host returns data only; no document/workspace writes | Proposed |
 | D-12 | Host validates output; client/SDK enforces its own limits too | Proposed |
 | D-13 | Public beta may use embedder allowlist/registry before fully public | Proposed |
+| D-14 | Execution realm authorizes its inline import map with a build-time CSP SHA-256; no unsafe-inline | Proposed |
+
+D-14 was accepted for the M0 implementation on 2026-11-30; it remains Proposed
+until implemented.
 
 ## 18. References
 

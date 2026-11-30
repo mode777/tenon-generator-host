@@ -1,0 +1,7 @@
+node_modules/
+playwright-report/
+test-results/
+spikes/m0/runtimes/
+spikes/m0/results/*.png
+spikes/m0/results/*.webm
+spikes/m0/results/*.log

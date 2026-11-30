@@ -28,6 +28,7 @@ Purpose: trusted static application that brokers sessions and isolates generator
 - The host document is warm and long-lived for a session; the execution realm is never reused in v1 (`SPEC.md` §6.2; D-07).
 - Constants: source 2 MiB, GLB 8 MiB, 256 value entries, load timeout 5 s, run timeout 12 s, session idle 5 min, one active run per session, JSON chunk 2 MiB (`SPEC.md` §8.6).
 - The host self-sandboxes with a CSP `sandbox allow-scripts` header, so it remains opaque even when the embedder omits the iframe `sandbox` attribute (`SPEC.md` §7.1; D-03).
+- The execution realm authorizes its inline import map with a build-time CSP SHA-256; the hash covers the exact import-map text and must be regenerated when it changes (`SPEC.md` §7.3; D-14; `spikes/m0/report.md`).
 - The host must remain stateless: in-memory state and HTTP cache only, no cookies, storage or analytics in the execution path (`SPEC.md` §§7.2, 10.4).
 - A public any-generator host is a code-execution endpoint; beta deployment should use an embedder allowlist or registry (`SPEC.md` §7.6; D-13).
 

@@ -2,6 +2,8 @@
 
 **Status:** no implementation stack is chosen. The entries below are specification constraints or pinned choices, not implemented technology. Record the chosen stack, repository layout, hosting provider and package boundaries in the decision log before writing code (`AGENTS.md`).
 
+**M0 spike tooling:** Node 24.22.1, Playwright 1.65.1 and three.js 0.180.0 under `spikes/m0/`. This is evidence tooling, not the production stack.
+
 ## Stack
 
 - Language/runtime: `TBD` for the host implementation. v1 is a browser, client-side web application; generators are ECMAScript modules using format `javascript-esm`, format version `1` (`SPEC.md` §§3.1, 8.1).
@@ -17,6 +19,7 @@
 - Test one: none — specification only.
 - Lint/typecheck: none — specification only.
 - Run: none — specification only.
+- M0 spike: `npm install && npm run m0:prepare && npm run m0` (`spikes/m0/README.md`).
 
 ## Conventions
 

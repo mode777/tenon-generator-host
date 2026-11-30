@@ -1,0 +1,16 @@
+{
+  "name": "tenon-generator-host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone, embeddable TENON generator runtime (specification and implementation).",
+  "scripts": {
+    "m0": "node spikes/m0/run.mjs",
+    "m0:serve": "node spikes/m0/server.mjs",
+    "m0:prepare": "node spikes/m0/prepare-runtime.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1",
+    "three": "0.180.0"
+  }
+}

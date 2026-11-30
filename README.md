@@ -36,5 +36,5 @@ specification, its JSON schema and its example payload.
 
 ## Next step
 
-The specification defines M0: a cross-origin sandbox/CSP/`MessageChannel`
-spike and the measurements needed before implementation starts.
+M0 is complete; see [`spikes/m0/report.md`](spikes/m0/report.md). Implementation
+is tracked in [`changes/change-host-v1/`](changes/change-host-v1/).

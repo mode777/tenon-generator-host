@@ -1,0 +1,3287 @@
+{
+  "startedAt": "2026-11-30T16:15:06.548Z",
+  "hostOrigin": "http://127.0.0.1:4173",
+  "embedderOrigin": "http://localhost:4173",
+  "browsers": {
+    "chromium-cdp": {
+      "ok": true,
+      "version": "131.0.6778.264",
+      "elapsedMs": 4758,
+      "data": {
+        "startedAt": "2026-11-30T16:15:06.764Z",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+        "hostOrigin": "http://127.0.0.1:4173",
+        "scenarios": {
+          "host-self": {
+            "ok": true,
+            "readyMs": 28.300000190734863,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 1201486,
+                "totalJSHeapSize": 2928370,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": false,
+                "runMs": 35.40000009536743,
+                "timings": {
+                  "totalMs": 0.6999998092651367
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 1412511,
+                  "totalJSHeapSize": 2936899,
+                  "jsHeapSizeLimit": 2015363072
+                },
+                "error": {
+                  "name": "Error",
+                  "message": "Failed to resolve module specifier 'three'"
+                },
+                "probes": null
+              }
+            ],
+            "elapsedMs": 64.09999990463257
+          },
+          "host-explicit": {
+            "ok": true,
+            "readyMs": 38.40000009536743,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 1598792,
+                "totalJSHeapSize": 3532176,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": false,
+                "runMs": 23.799999713897705,
+                "timings": {
+                  "totalMs": 0.20000028610229492
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 1962928,
+                  "totalJSHeapSize": 3531048,
+                  "jsHeapSizeLimit": 2015363072
+                },
+                "error": {
+                  "name": "Error",
+                  "message": "Failed to resolve module specifier 'three'"
+                },
+                "probes": null
+              }
+            ],
+            "elapsedMs": 62.299999713897705
+          },
+          "sandbox-allow-same-origin": {
+            "ok": true,
+            "readyMs": 27.59999990463257,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 1619902,
+                "totalJSHeapSize": 3532234,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": false,
+                "runMs": 26.59999990463257,
+                "error": {
+                  "name": "Error",
+                  "message": "Failed to resolve module specifier 'three'"
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 1978990,
+                  "totalJSHeapSize": 3531094,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              }
+            ],
+            "elapsedMs": 54.299999713897705
+          },
+          "hash-import-map": {
+            "ok": true,
+            "readyMs": 21.40000009536743,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 1636169,
+                "totalJSHeapSize": 3532249,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": true,
+                "runMs": 118.10000038146973,
+                "glbBytes": 2024,
+                "glbSha256": "e44741c84d37f78b899cd479d2b093b91362e0952ea9115dadf01334afd65ace",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 81.19999980926514,
+                  "generatorImportMs": 1.1999998092651367,
+                  "entryMs": 1.4000000953674316,
+                  "exportMs": 5.299999713897705,
+                  "probeMs": 7,
+                  "totalMs": 97.19999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 5966399,
+                  "totalJSHeapSize": 8612655,
+                  "jsHeapSizeLimit": 2015363072
+                },
+                "error": null,
+                "remote": null,
+                "probes": {
+                  "storage": {
+                    "localStorage": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "sessionStorage": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "cookie": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "indexedDB": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                      }
+                    },
+                    "caches": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "serviceWorker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "sharedWorker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                      }
+                    },
+                    "parentDocument": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                      }
+                    },
+                    "topLocation": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                      }
+                    }
+                  },
+                  "network": {
+                    "fetch": {
+                      "ok": false,
+                      "error": {
+                        "name": "TypeError",
+                        "message": "Failed to fetch"
+                      }
+                    },
+                    "dynamicImport": {
+                      "ok": false,
+                      "error": {
+                        "name": "TypeError",
+                        "message": "Failed to fetch dynamically imported module: http://localhost:4173/__probe/import.js"
+                      }
+                    },
+                    "image": {
+                      "ok": true,
+                      "value": {
+                        "reached": false,
+                        "loaded": false
+                      }
+                    },
+                    "xhr": {
+                      "ok": false,
+                      "error": {
+                        "name": "Error",
+                        "message": "xhr error"
+                      }
+                    },
+                    "webSocket": {
+                      "ok": false,
+                      "error": {
+                        "name": "Error",
+                        "message": "websocket error"
+                      }
+                    },
+                    "sendBeacon": {
+                      "ok": true,
+                      "value": {
+                        "sent": true
+                      }
+                    },
+                    "form": {
+                      "ok": true,
+                      "value": "submitted"
+                    },
+                    "eval": {
+                      "ok": false,
+                      "error": {
+                        "name": "EvalError",
+                        "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\".\n"
+                      }
+                    },
+                    "functionConstructor": {
+                      "ok": false,
+                      "error": {
+                        "name": "EvalError",
+                        "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\".\n"
+                      }
+                    },
+                    "worker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to construct 'Worker': Access to the script at 'blob:null/ba12b69b-4090-4842-b262-60403777a3be' is denied by the document's Content Security Policy."
+                      }
+                    },
+                    "popup": {
+                      "ok": true,
+                      "value": "blocked"
+                    },
+                    "download": {
+                      "ok": true,
+                      "value": "clicked"
+                    }
+                  }
+                }
+              }
+            ],
+            "elapsedMs": 139.7000002861023
+          },
+          "unsafe-import-map": {
+            "ok": true,
+            "readyMs": 20.399999618530273,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 5939627,
+                "totalJSHeapSize": 8596143,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": true,
+                "runMs": 108.2999997138977,
+                "glbBytes": 2024,
+                "error": null,
+                "remote": null,
+                "probes": {
+                  "storage": {
+                    "localStorage": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "sessionStorage": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "cookie": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "indexedDB": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                      }
+                    },
+                    "caches": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "serviceWorker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                      }
+                    },
+                    "sharedWorker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                      }
+                    },
+                    "parentDocument": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                      }
+                    },
+                    "topLocation": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                      }
+                    }
+                  },
+                  "network": {
+                    "fetch": {
+                      "ok": false,
+                      "error": {
+                        "name": "TypeError",
+                        "message": "Failed to fetch"
+                      }
+                    },
+                    "dynamicImport": {
+                      "ok": false,
+                      "error": {
+                        "name": "TypeError",
+                        "message": "Failed to fetch dynamically imported module: http://localhost:4173/__probe/import.js"
+                      }
+                    },
+                    "image": {
+                      "ok": true,
+                      "value": {
+                        "reached": false,
+                        "loaded": false
+                      }
+                    },
+                    "xhr": {
+                      "ok": false,
+                      "error": {
+                        "name": "Error",
+                        "message": "xhr error"
+                      }
+                    },
+                    "webSocket": {
+                      "ok": false,
+                      "error": {
+                        "name": "Error",
+                        "message": "websocket error"
+                      }
+                    },
+                    "sendBeacon": {
+                      "ok": true,
+                      "value": {
+                        "sent": true
+                      }
+                    },
+                    "form": {
+                      "ok": true,
+                      "value": "submitted"
+                    },
+                    "eval": {
+                      "ok": false,
+                      "error": {
+                        "name": "EvalError",
+                        "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' http://127.0.0.1:4173 blob: 'unsafe-inline'\".\n"
+                      }
+                    },
+                    "functionConstructor": {
+                      "ok": false,
+                      "error": {
+                        "name": "EvalError",
+                        "message": "Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \"script-src 'self' http://127.0.0.1:4173 blob: 'unsafe-inline'\".\n"
+                      }
+                    },
+                    "worker": {
+                      "ok": false,
+                      "error": {
+                        "name": "SecurityError",
+                        "message": "Failed to construct 'Worker': Access to the script at 'blob:null/f468472c-a946-4de2-86fd-b062c9427b1c' is denied by the document's Content Security Policy."
+                      }
+                    },
+                    "popup": {
+                      "ok": true,
+                      "value": "blocked"
+                    },
+                    "download": {
+                      "ok": true,
+                      "value": "clicked"
+                    }
+                  }
+                }
+              }
+            ],
+            "elapsedMs": 128.7999997138977
+          },
+          "visible-10": {
+            "ok": true,
+            "readyMs": 26.5,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 5953978,
+                "totalJSHeapSize": 8858726,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": true,
+                "runMs": 170.30000019073486,
+                "glbBytes": 2024,
+                "glbSha256": "e44741c84d37f78b899cd479d2b093b91362e0952ea9115dadf01334afd65ace",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 68.90000009536743,
+                  "generatorImportMs": 1.200000286102295,
+                  "entryMs": 0.5,
+                  "exportMs": 1.8999996185302734,
+                  "probeMs": 4.200000286102295,
+                  "totalMs": 77.59999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 5992655,
+                  "totalJSHeapSize": 8875671,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 96.2999997138977,
+                "glbBytes": 2052,
+                "glbSha256": "a1b063240021146bf460b69ad78a21389ef79ec15c44620f5bf3817321bf82ff",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 64.80000019073486,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.6000003814697266,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 4,
+                  "totalMs": 73.30000019073486
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6003660,
+                  "totalJSHeapSize": 9394308,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 93,
+                "glbBytes": 2056,
+                "glbSha256": "7b59841ff083431528ee373fb805a004462a7788182588c513c228b0e58157b1",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 61.5,
+                  "generatorImportMs": 1.3000001907348633,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 2.200000286102295,
+                  "probeMs": 3.799999713897705,
+                  "totalMs": 70.59999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6007531,
+                  "totalJSHeapSize": 9658947,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 83.2000002861023,
+                "glbBytes": 2056,
+                "glbSha256": "5e11cc2b7bedbdef02e9dba2ce677f55f3ce02682bd7be020d1d71d9d726bc27",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 57.700000286102295,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 2.9000000953674316,
+                  "totalMs": 64.80000019073486
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6387905,
+                  "totalJSHeapSize": 9660153,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 85.5,
+                "glbBytes": 2052,
+                "glbSha256": "c55852b9582f5cb40c88b0e70d5d9bf0db91038cc3ad9c1ba8dec446abbc0a67",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 60,
+                  "generatorImportMs": 1.299999713897705,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 1.8000001907348633,
+                  "probeMs": 3.6999998092651367,
+                  "totalMs": 68.19999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6017375,
+                  "totalJSHeapSize": 9921983,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 83.19999980926514,
+                "glbBytes": 2028,
+                "glbSha256": "e78aab3a39d80c55da10bfb86ea065a0c98768448e416bf5df23afcd9d22fe90",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 57.39999961853027,
+                  "generatorImportMs": 1.0999999046325684,
+                  "entryMs": 0.5,
+                  "exportMs": 1.5999999046325684,
+                  "probeMs": 3.5,
+                  "totalMs": 65.2000002861023
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6019794,
+                  "totalJSHeapSize": 9922338,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 100.09999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "73d2468f8cc7eacc57467acf717363f5bb81c4ec4d6127d60b46e2f931e41e5e",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 67.89999961853027,
+                  "generatorImportMs": 1.1999998092651367,
+                  "entryMs": 0.5,
+                  "exportMs": 1.6999998092651367,
+                  "probeMs": 3.700000286102295,
+                  "totalMs": 76.09999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6021569,
+                  "totalJSHeapSize": 9922817,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 120.60000038146973,
+                "glbBytes": 2056,
+                "glbSha256": "a15f65bdcbd39f2fbe9456729426d9e5f16c62b047480f32a23fa1606b06bac2",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 81.09999990463257,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 2,
+                  "probeMs": 4.100000381469727,
+                  "totalMs": 89.69999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6021640,
+                  "totalJSHeapSize": 9923260,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 90.59999990463257,
+                "glbBytes": 2056,
+                "glbSha256": "d606bf44f7afdb7dbf5db417b7aada2aba4dd5cae250a85bed2d88ee7c22816a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 61.59999990463257,
+                  "generatorImportMs": 1.299999713897705,
+                  "entryMs": 0.5,
+                  "exportMs": 2.3000001907348633,
+                  "probeMs": 3.6999998092651367,
+                  "totalMs": 70.40000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6036237,
+                  "totalJSHeapSize": 9923721,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 147.59999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "3c9d4aec71d261026fd0501d7d5bff3deb4e5cbca312690be6a535f766c9649a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 55.799999713897705,
+                  "generatorImportMs": 1.1000003814697266,
+                  "entryMs": 0.5,
+                  "exportMs": 63.299999713897705,
+                  "probeMs": 5,
+                  "totalMs": 126.90000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6034764,
+                  "totalJSHeapSize": 9924148,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              }
+            ],
+            "elapsedMs": 1097
+          },
+          "hidden-10": {
+            "ok": true,
+            "readyMs": 18.59999990463257,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 6003572,
+                "totalJSHeapSize": 9905524,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": true,
+                "runMs": 80.2999997138977,
+                "glbBytes": 2024,
+                "glbSha256": "e44741c84d37f78b899cd479d2b093b91362e0952ea9115dadf01334afd65ace",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 54.09999990463257,
+                  "generatorImportMs": 0.9000000953674316,
+                  "entryMs": 0.5,
+                  "exportMs": 1.9000000953674316,
+                  "probeMs": 3.5999999046325684,
+                  "totalMs": 62.19999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6036681,
+                  "totalJSHeapSize": 9920385,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 77.59999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "a1b063240021146bf460b69ad78a21389ef79ec15c44620f5bf3817321bf82ff",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 51.5,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 1.700000286102295,
+                  "probeMs": 3.5999999046325684,
+                  "totalMs": 59.40000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6048438,
+                  "totalJSHeapSize": 9922926,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 84,
+                "glbBytes": 2056,
+                "glbSha256": "7b59841ff083431528ee373fb805a004462a7788182588c513c228b0e58157b1",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 54.40000009536743,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 3.5,
+                  "totalMs": 61.90000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6052429,
+                  "totalJSHeapSize": 9925421,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 88.5,
+                "glbBytes": 2056,
+                "glbSha256": "5e11cc2b7bedbdef02e9dba2ce677f55f3ce02682bd7be020d1d71d9d726bc27",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 60.40000009536743,
+                  "generatorImportMs": 0.7999997138977051,
+                  "entryMs": 0.5,
+                  "exportMs": 1.8000001907348633,
+                  "probeMs": 3.1999998092651367,
+                  "totalMs": 67.40000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6428836,
+                  "totalJSHeapSize": 9926360,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 84.40000009536743,
+                "glbBytes": 2052,
+                "glbSha256": "c55852b9582f5cb40c88b0e70d5d9bf0db91038cc3ad9c1ba8dec446abbc0a67",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 58.19999980926514,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 1.9000000953674316,
+                  "probeMs": 3.200000286102295,
+                  "totalMs": 65.90000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6056017,
+                  "totalJSHeapSize": 9926313,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 79.59999990463257,
+                "glbBytes": 2028,
+                "glbSha256": "e78aab3a39d80c55da10bfb86ea065a0c98768448e416bf5df23afcd9d22fe90",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 52.90000009536743,
+                  "generatorImportMs": 0.9000000953674316,
+                  "entryMs": 0.5,
+                  "exportMs": 1.5999999046325684,
+                  "probeMs": 3.200000286102295,
+                  "totalMs": 60.09999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6057684,
+                  "totalJSHeapSize": 9926668,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 88.90000009536743,
+                "glbBytes": 2052,
+                "glbSha256": "73d2468f8cc7eacc57467acf717363f5bb81c4ec4d6127d60b46e2f931e41e5e",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 59.700000286102295,
+                  "generatorImportMs": 1.0999999046325684,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 2.1000003814697266,
+                  "probeMs": 4,
+                  "totalMs": 68.80000019073486
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6059499,
+                  "totalJSHeapSize": 9927147,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 119.7000002861023,
+                "glbBytes": 2056,
+                "glbSha256": "a15f65bdcbd39f2fbe9456729426d9e5f16c62b047480f32a23fa1606b06bac2",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 88.5,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 3.8000001907348633,
+                  "totalMs": 96.39999961853027
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6061278,
+                  "totalJSHeapSize": 9927590,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 99.5,
+                "glbBytes": 2056,
+                "glbSha256": "d606bf44f7afdb7dbf5db417b7aada2aba4dd5cae250a85bed2d88ee7c22816a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 68.19999980926514,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 4.400000095367432,
+                  "totalMs": 76.60000038146973
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6063075,
+                  "totalJSHeapSize": 9928051,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 154.2999997138977,
+                "glbBytes": 2052,
+                "glbSha256": "3c9d4aec71d261026fd0501d7d5bff3deb4e5cbca312690be6a535f766c9649a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 62.5,
+                  "generatorImportMs": 0.8999996185302734,
+                  "entryMs": 0.6000003814697266,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 66.59999990463257,
+                  "totalMs": 133.5
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6062806,
+                  "totalJSHeapSize": 9928478,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              }
+            ],
+            "elapsedMs": 975.5999999046326
+          },
+          "warm-20": {
+            "ok": true,
+            "readyMs": 22.40000009536743,
+            "host": {
+              "origin": "null",
+              "windowOrigin": "null",
+              "isOpaque": true,
+              "href": "http://127.0.0.1:4173/v1/embed-explicit.html",
+              "isSecureContext": true,
+              "hasParent": true,
+              "cryptoSubtle": true,
+              "digest": "c33709b8303f48b8fa2c67462aca073793a940f5f304e7882aa827198c292fcc",
+              "digestError": null,
+              "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.264 Safari/537.36",
+              "storage": {
+                "localStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sessionStorage": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'sessionStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "cookie": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'cookie' property from 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "indexedDB": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+                  }
+                },
+                "caches": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'caches' property from 'Window': Cache storage is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "serviceWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag."
+                  }
+                },
+                "sharedWorker": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to construct 'SharedWorker': Access to shared workers is denied to origin 'null'."
+                  }
+                },
+                "parentDocument": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "topLocation": {
+                  "ok": false,
+                  "error": {
+                    "name": "SecurityError",
+                    "message": "Failed to read a named property 'href' from 'Location': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+                  }
+                },
+                "popup": {
+                  "ok": true,
+                  "value": "blocked"
+                },
+                "download": {
+                  "ok": true,
+                  "value": "clicked"
+                }
+              },
+              "memory": {
+                "supported": true,
+                "usedJSHeapSize": 6024746,
+                "totalJSHeapSize": 9909854,
+                "jsHeapSizeLimit": 2015363072
+              }
+            },
+            "runs": [
+              {
+                "ok": true,
+                "runMs": 86.5,
+                "glbBytes": 2024,
+                "glbSha256": "e44741c84d37f78b899cd479d2b093b91362e0952ea9115dadf01334afd65ace",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 57.5,
+                  "generatorImportMs": 0.9000000953674316,
+                  "entryMs": 0.7000002861022949,
+                  "exportMs": 1.6999998092651367,
+                  "probeMs": 3.8000001907348633,
+                  "totalMs": 65.5
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6057587,
+                  "totalJSHeapSize": 9957483,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 89.2000002861023,
+                "glbBytes": 2052,
+                "glbSha256": "a1b063240021146bf460b69ad78a21389ef79ec15c44620f5bf3817321bf82ff",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 61.90000009536743,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 1.8000001907348633,
+                  "probeMs": 3.799999713897705,
+                  "totalMs": 70
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6069320,
+                  "totalJSHeapSize": 9960024,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 80.2999997138977,
+                "glbBytes": 2056,
+                "glbSha256": "7b59841ff083431528ee373fb805a004462a7788182588c513c228b0e58157b1",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 52.90000009536743,
+                  "generatorImportMs": 0.8000001907348633,
+                  "entryMs": 0.5,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 4.300000190734863,
+                  "totalMs": 61.40000009536743
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6073151,
+                  "totalJSHeapSize": 9962519,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 87.60000038146973,
+                "glbBytes": 2056,
+                "glbSha256": "5e11cc2b7bedbdef02e9dba2ce677f55f3ce02682bd7be020d1d71d9d726bc27",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 59.200000286102295,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 1.8999996185302734,
+                  "probeMs": 3.9000000953674316,
+                  "totalMs": 67.5
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6074952,
+                  "totalJSHeapSize": 9962984,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 83.09999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "c55852b9582f5cb40c88b0e70d5d9bf0db91038cc3ad9c1ba8dec446abbc0a67",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 56.40000009536743,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 1.799999713897705,
+                  "probeMs": 3.5,
+                  "totalMs": 64.09999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6076703,
+                  "totalJSHeapSize": 9963411,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 92.59999990463257,
+                "glbBytes": 2028,
+                "glbSha256": "e78aab3a39d80c55da10bfb86ea065a0c98768448e416bf5df23afcd9d22fe90",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 63.69999980926514,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 1.6999998092651367,
+                  "probeMs": 4,
+                  "totalMs": 72.09999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6078406,
+                  "totalJSHeapSize": 9963766,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 90.59999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "73d2468f8cc7eacc57467acf717363f5bb81c4ec4d6127d60b46e2f931e41e5e",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 64.80000019073486,
+                  "generatorImportMs": 1.0999999046325684,
+                  "entryMs": 0.5,
+                  "exportMs": 1.5999999046325684,
+                  "probeMs": 3.3000001907348633,
+                  "totalMs": 72.09999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6080221,
+                  "totalJSHeapSize": 9964245,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 128.7000002861023,
+                "glbBytes": 2056,
+                "glbSha256": "a15f65bdcbd39f2fbe9456729426d9e5f16c62b047480f32a23fa1606b06bac2",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 101.2999997138977,
+                  "generatorImportMs": 1.1000003814697266,
+                  "entryMs": 0.5,
+                  "exportMs": 2.5999999046325684,
+                  "probeMs": 3.5999999046325684,
+                  "totalMs": 110
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6082000,
+                  "totalJSHeapSize": 9964688,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 108.59999990463257,
+                "glbBytes": 2056,
+                "glbSha256": "d606bf44f7afdb7dbf5db417b7aada2aba4dd5cae250a85bed2d88ee7c22816a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 60.69999980926514,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 2.200000286102295,
+                  "probeMs": 3.6999998092651367,
+                  "totalMs": 69.10000038146973
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6081781,
+                  "totalJSHeapSize": 9965149,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 156.40000009536743,
+                "glbBytes": 2052,
+                "glbSha256": "3c9d4aec71d261026fd0501d7d5bff3deb4e5cbca312690be6a535f766c9649a",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 126.40000009536743,
+                  "generatorImportMs": 1.0999999046325684,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.8000001907348633,
+                  "probeMs": 3.8999996185302734,
+                  "totalMs": 134.59999990463257
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6083528,
+                  "totalJSHeapSize": 9965576,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 80.59999990463257,
+                "glbBytes": 2020,
+                "glbSha256": "5984ff5f4a39d3cddc4f14b45d30513b697a2d34c2f77baa1e053a174da11797",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 51.40000009536743,
+                  "generatorImportMs": 1.0999999046325684,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.5999999046325684,
+                  "probeMs": 3.0999999046325684,
+                  "totalMs": 58.299999713897705
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6085197,
+                  "totalJSHeapSize": 9965909,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 85.19999980926514,
+                "glbBytes": 2056,
+                "glbSha256": "de0c9b34ba933d4b1fdcb0210b4290ace0d267afbe22eb1d975d28fbf755f0d2",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 57.59999990463257,
+                  "generatorImportMs": 1.200000286102295,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 2.1999998092651367,
+                  "probeMs": 3.5999999046325684,
+                  "totalMs": 66.19999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6087036,
+                  "totalJSHeapSize": 9966412,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 80.40000009536743,
+                "glbBytes": 2052,
+                "glbSha256": "f49e1cfde07f3c2d922b88495ec4c8b33c009c7e72866334fcc6a106fcf414c5",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 53.60000038146973,
+                  "generatorImportMs": 1.3000001907348633,
+                  "entryMs": 0.39999961853027344,
+                  "exportMs": 1.700000286102295,
+                  "probeMs": 3.6999998092651367,
+                  "totalMs": 61.60000038146973
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6088919,
+                  "totalJSHeapSize": 9966839,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 94.2000002861023,
+                "glbBytes": 2052,
+                "glbSha256": "4a8b8cc876f731a1be449995de667cc973da7131ec35ae1bf13c5e4c0be52d50",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 62.59999990463257,
+                  "generatorImportMs": 1.5,
+                  "entryMs": 0.5999999046325684,
+                  "exportMs": 2.0999999046325684,
+                  "probeMs": 3.8000001907348633,
+                  "totalMs": 71.7999997138977
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6090736,
+                  "totalJSHeapSize": 9967304,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 90.19999980926514,
+                "glbBytes": 2056,
+                "glbSha256": "9ac3c0ad531605aafbb95d2bf0ecf53975c37a124cbc826bfa6f2d70088da318",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 57.19999980926514,
+                  "generatorImportMs": 1.5,
+                  "entryMs": 0.6999998092651367,
+                  "exportMs": 2.8000001907348633,
+                  "probeMs": 5,
+                  "totalMs": 68.5
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6092511,
+                  "totalJSHeapSize": 9967743,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 89.09999990463257,
+                "glbBytes": 2028,
+                "glbSha256": "07e8e9d8ff022a85b769cd628629eb014ce062dd06a42b4222d932f03f5cbd5f",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 60.09999990463257,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.5,
+                  "exportMs": 1.700000286102295,
+                  "probeMs": 3.4000000953674316,
+                  "totalMs": 67.69999980926514
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6094200,
+                  "totalJSHeapSize": 9968096,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 84.90000009536743,
+                "glbBytes": 2056,
+                "glbSha256": "fe2f261cdadab871dd773c367b5c978b9be430a8dd21168c5ab1f310d664d1bd",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 56.59999990463257,
+                  "generatorImportMs": 1.1999998092651367,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.700000286102295,
+                  "probeMs": 3.299999713897705,
+                  "totalMs": 64.30000019073486
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6096029,
+                  "totalJSHeapSize": 9968589,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 81.09999990463257,
+                "glbBytes": 2052,
+                "glbSha256": "e6381078bd36469f72d5b06cd461b2f2c7d94f3299b89da1714a1a0acd00d249",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 56.19999980926514,
+                  "generatorImportMs": 1.200000286102295,
+                  "entryMs": 0.40000009536743164,
+                  "exportMs": 1.5999999046325684,
+                  "probeMs": 3,
+                  "totalMs": 63.39999961853027
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6097788,
+                  "totalJSHeapSize": 9969012,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 94.80000019073486,
+                "glbBytes": 2052,
+                "glbSha256": "5c24dec6b22b3b2671424d59621568f7b7c38ab5a5d84f5e9f979832ad837b95",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 68.39999961853027,
+                  "generatorImportMs": 1,
+                  "entryMs": 0.3000001907348633,
+                  "exportMs": 1.6999998092651367,
+                  "probeMs": 3.1000003814697266,
+                  "totalMs": 75.2999997138977
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6099669,
+                  "totalJSHeapSize": 9969469,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              },
+              {
+                "ok": true,
+                "runMs": 146.19999980926514,
+                "glbBytes": 2056,
+                "glbSha256": "89bb962a36fec6dcadae28cd7111e6a9021483086a5740586d1ca70b3ee36b02",
+                "transferTestDetached": true,
+                "timings": {
+                  "runtimeImportMs": 55.69999980926514,
+                  "generatorImportMs": 1.1999998092651367,
+                  "entryMs": 0.5,
+                  "exportMs": 1.6999998092651367,
+                  "probeMs": 3.200000286102295,
+                  "totalMs": 124.30000019073486
+                },
+                "memory": {
+                  "supported": true,
+                  "usedJSHeapSize": 6101444,
+                  "totalJSHeapSize": 9969908,
+                  "jsHeapSizeLimit": 2015363072
+                }
+              }
+            ],
+            "elapsedMs": 1953
+          }
+        },
+        "finishedAt": "2026-11-30T16:15:11.244Z"
+      },
+      "downloads": [],
+      "popups": [],
+      "pageErrors": [],
+      "requestFailures": [
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/import.js",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/img",
+          "error": "csp"
+        },
+        {
+          "url": "http://localhost:4173/__probe/xhr",
+          "error": "csp"
+        }
+      ],
+      "probeRequests": [
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr",
+        "http://localhost:4173/__probe/import.js",
+        "http://localhost:4173/__probe/img",
+        "http://localhost:4173/__probe/xhr"
+      ],
+      "requests": [
+        "http://localhost:4173/v1/assets/embedder.js",
+        "http://127.0.0.1:4173/v1/embed.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-unsafe.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/embed-explicit.html",
+        "http://127.0.0.1:4173/v1/assets/host.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js",
+        "http://127.0.0.1:4173/v1/execution-hash.html",
+        "http://127.0.0.1:4173/v1/assets/execution.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.module.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/build/three.core.js",
+        "http://127.0.0.1:4173/runtimes/three-0.180.0/examples/jsm/exporters/GLTFExporter.js"
+      ],
+      "console": [
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src 'self' blob:\". Either the 'unsafe-inline' keyword, a hash ('sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='), or a nonce ('nonce-...') is required to enable inline execution.\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src http://127.0.0.1:4173 blob:\". Either the 'unsafe-inline' keyword, a hash ('sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='), or a nonce ('nonce-...') is required to enable inline execution.\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to execute inline script because it violates the following Content Security Policy directive: \"script-src http://127.0.0.1:4173 blob:\". Either the 'unsafe-inline' keyword, a hash ('sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='), or a nonce ('nonce-...') is required to enable inline execution.\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/ba12b69b-4090-4842-b262-60403777a3be' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' http://127.0.0.1:4173 blob: 'unsafe-inline'\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/f468472c-a946-4de2-86fd-b062c9427b1c' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/e890b676-8865-483f-85d2-cffdfc69fcc6' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/ec1cb81a-6f24-4832-b2a2-0823e07061bc' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/8237570a-0cc4-42eb-bc19-1dfc93462237' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/c48e30b7-30b3-4e81-9f95-393956a155e9' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/b260e355-8417-4447-8c74-aab1ec5f77ff' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the image 'http://localhost:4173/__probe/img' because it violates the following Content Security Policy directive: \"img-src blob: data:\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/xhr' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'ws://localhost:4173/__probe/ws' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/beacon' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'http://localhost:4173/__probe/form?' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Blocked form submission to 'http://localhost:4173/__probe/form?' because the form's frame is sandboxed and the 'allow-forms' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to create a worker from 'blob:null/51d17ee8-b6f3-495b-b90e-c3590c0c427e' because it violates the following Content Security Policy directive: \"worker-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Blocked opening 'about:blank' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the following Content Security Policy directive: \"connect-src 'none'\".\n"
+        },
+        {
+          "type": "error",
+          "text": "Refused to connect to 'http://localhost:4173/__probe/fetch' because it violates the document's Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to load the script 'http://localhost:4173/__probe/import.js' because it violates the following Content Security Policy directive: \"script-src 'self' blob: 'sha256-KeDxr743nlX4Vpv7uQpjLrAZDAFbP814mSNeZl4mPOU='\". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.\n"
+        }
+      ],
+      "probes": []
+    }
+  },
+  "finishedAt": "2026-11-30T16:15:11.349Z",
+  "probes": []
+}
