@@ -178,6 +178,10 @@ https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
   attribute.
 - The effective sandbox flags are the union of the CSP and iframe flags; an
   embedder MUST NOT be able to relax the host's CSP sandbox.
+- The GitHub Pages demo profile in §10.5 MAY omit the CSP `sandbox` header. It
+  MUST set `sandbox="allow-scripts"` on the embedder iframe and the host MUST
+  ignore top-level `host-init`. This exception is demo-only and MUST NOT be used
+  for a production or beta deployment.
 
 ### 7.2 Storage denial
 
@@ -635,8 +639,10 @@ host paths, stack traces with secrets, or raw source.
 - The host is a static site; no server-side execution in v1.
 - The host MUST be served over HTTPS.
 - The host MUST be served from a dedicated origin.
-- The host MUST be deployed on a platform that supports response headers;
-  GitHub Pages is not sufficient for self-sandboxing or `frame-ancestors`.
+- The production host MUST be deployed on a platform that supports response
+  headers; GitHub Pages is not sufficient for self-sandboxing or
+  `frame-ancestors`.
+- A public non-production demo MAY use the GitHub Pages profile in §10.5.
 - A self-hosted build MUST be possible from the same source.
 
 ### 10.2 Required headers
@@ -684,6 +690,28 @@ X-Content-Type-Options: nosniff
 - If aggregate metrics are collected, they MUST NOT include source/values.
 - The host SHOULD document what the static host/CDN logs (IP, URL, referrer).
 - The host SHOULD provide a privacy policy and terms for public use.
+
+### 10.5 GitHub Pages demo profile
+
+GitHub Pages cannot send response headers and project Pages share the
+`*.github.io` origin. A public **demo** MAY be hosted there only if all of the
+following hold:
+
+- The host and execution documents carry meta CSPs equivalent to §7.3, except
+  `sandbox` and `frame-ancestors`, which meta CSP cannot enforce.
+- The embedder sets `sandbox="allow-scripts"` (the SDK does this) and the host
+  ignores `host-init` when `window.parent === window`.
+- The page is labelled as a non-production demo; it MUST NOT be used for
+  sensitive source, values or credentials.
+- The deployment does not claim a dedicated origin, `frame-ancestors`
+  allowlisting or response-header self-sandboxing.
+- The execution realm's meta CSP still denies network, storage-dependent
+  workers and nested frames; the sandbox attribute supplies the storage/DOM
+  boundary.
+
+Production and beta deployments MUST use §§10.1-10.2 headers and a dedicated
+origin. The demo profile is implemented by `.github/workflows/pages.yml` and
+`deploy/pages/index.html`.
 
 ## 11. Client SDK
 
@@ -768,6 +796,10 @@ X-Content-Type-Options: nosniff
     mobile is best-effort.
 14. Documentation covers embedding, CSP, headers, protocol, errors, limits and
     self-hosting.
+
+Criteria 8 and 9 describe the production header-capable profile. The GitHub
+Pages demo profile in §10.5 does not claim them; it relies on the embedder
+iframe sandbox and meta CSPs instead.
 
 ## 15. Roadmap
 
@@ -862,10 +894,12 @@ The result is **GO** for implementation with the import-map hash amendment.
 | D-14 | Execution realm authorizes its inline import map with a build-time CSP SHA-256; no unsafe-inline | Proposed |
 | D-15 | TypeScript npm workspace; `@tenon/protocol` and `@tenon/runtime-three`; tsc for libraries, Vite for browser apps | Proposed |
 | D-16 | v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | Proposed |
+| D-17 | GitHub Pages demo profile: meta CSP plus embedder iframe sandbox; no dedicated-origin/header/allowlist claims; non-production only | Proposed |
 
 D-14 was accepted for the M0 implementation on 2026-11-30. D-15 was accepted
-for stage 02 and D-16 for stage 04 on 2026-11-30. They remain Proposed until the
-host implementation lands.
+for stage 02 and D-16 for stage 04 on 2026-11-30. D-17 was accepted for the
+public demo on 2026-11-30. They remain Proposed until the host implementation
+lands.
 
 ## 18. References
 

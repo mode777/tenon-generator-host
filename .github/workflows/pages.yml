@@ -1,0 +1,64 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build packages
+        run: |
+          npm run build -w @tenon/protocol
+          npm run build -w @tenon/runtime-three
+          npm run build -w @tenon/output-validator
+          npm run build -w @tenon/sdk
+
+      - name: Build host and sample for Pages
+        run: |
+          BASE="${{ steps.pages.outputs.base_path }}"
+          HOST_BASE="${BASE%/}/"
+          SAMPLE_BASE="${HOST_BASE}sample/"
+          TENON_BASE="$HOST_BASE" TENON_OUT_DIR=dist-pages npm run build -w @tenon/host
+          TENON_BASE="$SAMPLE_BASE" TENON_OUT_DIR=dist-pages VITE_TENON_HOST_URL=../v1/embed.html npm run build -w @tenon/sample-embedder
+          mkdir -p _site/sample
+          cp -R apps/host/dist-pages/. _site/
+          cp -R apps/sample-embedder/dist-pages/. _site/sample/
+          cp deploy/pages/index.html _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

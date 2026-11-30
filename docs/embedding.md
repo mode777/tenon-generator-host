@@ -82,3 +82,7 @@ The element exposes `createSession`, `run`, `cancel` and `dispose`; removing it 
 ## Self-hosting
 
 Pass the self-hosted `v1/embed.html` URL as `src`. The embedder CSP must allow that origin. See [hosting](hosting.md).
+
+## GitHub Pages demo
+
+The repository workflow deploys a non-production demo to Pages using the §10.5 profile (meta CSP plus the embedder iframe sandbox). Do not use it for sensitive source, values or credentials; see [hosting](hosting.md#github-pages-demo-profile).

@@ -6,7 +6,9 @@ import { TenonHostClient, isTenonError } from '@tenon/sdk';
 
 const DEFAULT_HOST = 'http://127.0.0.1:4180/v1/embed.html';
 const hostUrl =
-  new URLSearchParams(location.search).get('host') ?? DEFAULT_HOST;
+  new URLSearchParams(location.search).get('host') ??
+  import.meta.env.VITE_TENON_HOST_URL ??
+  DEFAULT_HOST;
 
 const status = document.getElementById('status');
 const meta = document.getElementById('meta');

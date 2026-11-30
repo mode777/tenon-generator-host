@@ -22,7 +22,7 @@
 - Fixed runtime catalog; no arbitrary library URLs or import maps in v1 (`SPEC.md` §8.4; D-05).
 - GLB output only, validated before return (`SPEC.md` §8.5; D-06, D-12).
 - Warm broker session with a fresh nested realm per run (`SPEC.md` §6.2; D-07).
-- Header-capable host required; GitHub Pages is insufficient (`SPEC.md` §10.1; D-10).
+- Header-capable host required for production/beta; GitHub Pages is insufficient (`SPEC.md` §10.1; D-10). The non-production Pages demo uses meta CSP plus the embedder iframe sandbox (`SPEC.md` §10.5; D-17).
 - The execution realm authorizes its inline import map with a build-time CSP SHA-256; `script-src 'self' blob:` alone blocks it (`SPEC.md` §7.3; D-14; `spikes/m0/report.md`).
 - Browser memory and CPU limits are best-effort; hard isolation is out of scope (`SPEC.md` §7.6).
 - `TENON_generator` is optional and must not be in `extensionsRequired`; the baked mesh is the fallback (`TENON_generator.md` §Extension placement).
@@ -48,6 +48,7 @@
 - **Output validation:** the host validates the GLB container, JSON, URIs, extensions, animations, extras, structure and prototype-polluting keys; the embedder/SDK validates again before preview (`SPEC.md` §8.5; `TENON_generator.md` §Isolated output validation).
 - **Privacy:** the host must not log, persist or transmit source, values, GLB or metadata, and must not use third-party analytics in the execution path (`SPEC.md` §10.4).
 - **Deployment surface:** production builds include only the host/execution pages, hashed assets, runtime and `build-manifest.json`; harness pages are `build:test` only. `apps/host/security-policy.mjs` is the single CSP/import-map-hash source, and `tools/serve-host.mjs` implements the header/CORS/cache/base-path policy (`docs/hosting.md`).
+- **Demo deployment:** the Pages workflow assembles host and sample under the Pages base path and relies on meta CSP plus the embedder iframe sandbox; it is explicitly non-production (`SPEC.md` §10.5; `.github/workflows/pages.yml`).
 - **Open M0 questions:** opaque-origin `crypto.subtle`, `'self'` module matching, import maps with `Origin: null`, CSP sandbox effectiveness, `MessageChannel` transfer, startup/memory measurements, browser coverage and hidden-iframe throttling (`SPEC.md` §15.1).
 
 ## Decisions
@@ -70,3 +71,4 @@
 | 2026-11-30 | D-14 Execution realm authorizes its inline import map with a build-time CSP SHA-256; no `unsafe-inline` | The literal `script-src 'self' blob:` blocks the import map in Chromium 131; the hash fixes it without weakening the sandbox (`SPEC.md` §7.3; `spikes/m0/report.md`) | `'unsafe-inline'` (rejected); per-response nonce (requires dynamic headers, conflicts with static v1) | Proposed |
 | 2026-11-30 | D-15 TypeScript npm workspace with `@tenon/protocol` and `@tenon/runtime-three`; `tsc` for libraries, Vite for browser apps | Keeps protocol/runtime contracts shared and testable before the host and SDK exist (`specs/tech-stack.md`; stage 02) | Duplicate types per app (rejected); bundler-only package build (rejected for declarations) | Proposed |
 | 2026-11-30 | D-16 v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | `KHR_materials_unlit` is emitted by `GLTFExporter` for `MeshBasicMaterial`; broader support needs a documented consumer requirement (`SPEC.md` §8.5; `packages/output-validator`) | Allow every exported extension (rejected); reject unlit (breaks the sample) | Proposed |
+| 2026-11-30 | D-17 GitHub Pages demo profile: meta CSP plus embedder iframe sandbox, non-production only | Pages cannot send `sandbox`/`frame-ancestors`/other headers and shares `*.github.io`; a clearly labelled demo is useful without weakening the production profile (`SPEC.md` §10.5; `.github/workflows/pages.yml`) | Treat Pages as production (rejected); no demo (less useful) | Proposed |

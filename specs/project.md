@@ -2,7 +2,7 @@
 
 > A standalone, embeddable browser runtime for TENON generators, plus the canonical `TENON_generator` glTF extension specification.
 
-**Status:** v1 implementation complete in this repository: specification, M0 spike, host broker, execution realm, output validator, SDK, sample embedder, acceptance suite and deployment docs. Chromium `131` is automated; Firefox/WebKit/Safari remain a documented residual risk. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
+**Status:** v1 implementation complete in this repository: specification, M0 spike, host broker, execution realm, output validator, SDK, sample embedder, acceptance suite, deployment docs and a non-production GitHub Pages demo workflow. Chromium `131` is automated; Firefox/WebKit/Safari remain a documented residual risk. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
 
 ## Scope
 

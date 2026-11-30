@@ -18,6 +18,7 @@
 - `apps/host` (`@tenon/host`) — Vite multi-page app with the execution realm, host broker (`v1/embed.html`) and execution/broker/SDK test harnesses.
 - `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin demo/acceptance surface: fetches and hashes source, uses the SDK, renders the GLB and runs the acceptance probes.
 - `tools/serve-host.mjs` and `docs/` — header-aware static serving, base-path/self-host support and operator/embedder documentation.
+- `.github/workflows/pages.yml` and `deploy/pages/index.html` — non-production GitHub Pages demo (meta CSP + embedder sandbox; see `SPEC.md` §10.5).
 
 ## Commands
 

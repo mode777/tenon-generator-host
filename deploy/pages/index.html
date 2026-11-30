@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>TENON Generator Host — GitHub Pages demo</title>
+    <style>
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #14161a; color: #e8e6e1; }
+      main { max-width: 780px; margin: 0 auto; padding: 4rem 1.25rem; }
+      h1 { font-size: 1.7rem; }
+      p { color: #b9b3a8; }
+      a { color: #d8c7a8; }
+      .panel { border: 1px solid #343840; background: #1b1e24; border-radius: 10px; padding: 1.25rem; margin: 1.5rem 0; }
+      code { color: #d8c7a8; }
+      .warn { border-color: #6b4b2a; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>TENON Generator Host</h1>
+      <p>A standalone, embeddable browser runtime for TENON generators.</p>
+      <div class="panel">
+        <h2>Open the sample embedder</h2>
+        <p><a href="./sample/">Run the sample box generator</a></p>
+        <p>The sample fetches and hashes its source on this origin, then sends it to the host iframe.</p>
+      </div>
+      <div class="panel warn">
+        <h2>Demo deployment notice</h2>
+        <p>
+          This is the GitHub Pages <strong>demo profile</strong> from <code>SPEC.md</code> §10.5.
+          GitHub Pages cannot send response headers, so the host is not on a dedicated origin and
+          does not self-sandbox via a CSP header. The embedder iframe sandbox and the documents'
+          meta CSPs provide the available protections. Do not use this deployment for sensitive
+          source or values; use a header-capable host for the production profile.
+        </p>
+      </div>
+      <p><a href="https://github.com/mode777/tenon-generator-host">Repository and documentation</a></p>
+    </main>
+  </body>
+</html>

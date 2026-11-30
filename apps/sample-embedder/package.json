@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:test": "TENON_INCLUDE_TEST_PAGES=1 vite build",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "node test/acceptance.mjs",
+    "test:e2e": "npm run build:test && node test/acceptance.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

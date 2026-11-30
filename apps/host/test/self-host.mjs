@@ -46,6 +46,10 @@ try {
     env: { ...process.env, TENON_BASE: base, TENON_OUT_DIR: 'dist-selfhost' },
     stdio: 'inherit',
   });
+  execFileSync('npm', ['run', 'build:test'], {
+    cwd: path.join(repoRoot, 'apps/sample-embedder'),
+    stdio: 'inherit',
+  });
 
   serverProcess = spawn(process.execPath, [path.join(repoRoot, 'tools/serve-host.mjs')], {
     env: {

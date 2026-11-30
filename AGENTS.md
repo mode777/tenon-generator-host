@@ -27,8 +27,11 @@ publish or operate a public host without explicit user approval.
   exclusions; changing them requires a new decision and a security review.
 - Do not treat a source SHA-256 as trust. It is integrity only; the embedder
   owns user consent.
-- Keep the host on a dedicated origin. A path on a shared origin is not an
-  isolation boundary.
+- Keep the production/beta host on a dedicated origin. A path on a shared origin
+  is not an isolation boundary. The GitHub Pages demo profile (`SPEC.md` §10.5)
+  is non-production only: meta CSP plus the embedder iframe sandbox, no
+  dedicated-origin/header/allowlist claims, and no sensitive source or values.
+  Never deploy the production profile to GitHub Pages.
 - Record any stack, repository-layout, hosting-provider or package-boundary
   change in the decision log before writing code.
 - Verify with `npm run build`, `npm test` and `npm run typecheck`; run the

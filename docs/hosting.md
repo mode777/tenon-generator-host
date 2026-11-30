@@ -88,6 +88,28 @@ For a beta, set `TENON_FRAME_ANCESTORS` to the embedder origins, or configure th
 
 The host must not log, persist or transmit source, values, GLB or metadata, and must not use third-party analytics in the execution path. Static hosting/CDNs may still log IP, URL and referrer; document that in the operator's privacy policy.
 
+## GitHub Pages demo profile
+
+`.github/workflows/pages.yml` builds the host and sample for a project Pages
+path and deploys `_site/` with `actions/deploy-pages`. Enable Pages with
+**Source: GitHub Actions** in the repository settings.
+
+This uses `SPEC.md` §10.5, not the production profile:
+
+- GitHub Pages cannot send CSP, `frame-ancestors`, `X-Content-Type-Options` or
+  `Permissions-Policy` headers.
+- Project Pages share `*.github.io`; the host is not on a dedicated origin.
+- The host and execution documents carry meta CSPs for the enforceable
+  directives; `sandbox` and `frame-ancestors` cannot be set in meta.
+- The SDK/embedder sets `sandbox="allow-scripts"`; the host ignores top-level
+  `host-init`.
+- The page is a public demo. Do not use it for sensitive source, values or
+  credentials, and do not claim dedicated-origin/allowlist guarantees.
+
+The workflow derives the Pages base path from `actions/configure-pages`; a
+custom domain or a different base path changes the generated URLs and should be
+verified with the same build commands locally.
+
 ## Verification
 
 - `npm run test:e2e:sample` — sample embedder, UI preview, isolation probes, 10/20-run series.

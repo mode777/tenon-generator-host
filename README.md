@@ -28,6 +28,15 @@ npm run dev -w @tenon/sample-embedder
 
 The sample fetches and hashes its generator on the sample origin, displays consent metadata, runs through `@tenon/sdk` and renders the returned GLB. It is a test/demo surface, not the embedder product.
 
+## GitHub Pages demo
+
+`.github/workflows/pages.yml` builds the host and sample with the Pages base
+path and deploys them as a public demo. GitHub Pages cannot send response
+headers, so this uses the non-production [§10.5 demo profile](SPEC.md#105-github-pages-demo-profile):
+meta CSPs plus the embedder iframe sandbox, with no dedicated-origin,
+`frame-ancestors` or allowlist guarantees. Do not use it for sensitive source,
+values or credentials.
+
 ## Development
 
 ```sh

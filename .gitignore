@@ -6,6 +6,8 @@ coverage/
 packages/*/dist/
 apps/*/dist/
 apps/*/dist-*/
+_site/
+
 spikes/m0/runtimes/
 spikes/m0/results/*.png
 spikes/m0/results/*.webm
