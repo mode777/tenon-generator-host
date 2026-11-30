@@ -13,7 +13,8 @@
 
 - `packages/protocol` (`@tenon/protocol`) — protocol types, validators, limits, error codes and SHA-256 helpers.
 - `packages/runtime-three` (`@tenon/runtime-three`) — pinned three.js `0.180.0` assets, import-map helper and hash manifest.
-- Later stages add `packages/output-validator`, `packages/sdk`, `packages/test-generators`, `apps/host` and `apps/sample-embedder`.
+- `apps/host` (`@tenon/host`) — Vite multi-page app; the execution realm exists, the host broker arrives in stage 05. A test harness lives in `apps/host/v1/harness.html`.
+- Later stages add `packages/output-validator`, `packages/sdk`, `packages/test-generators` and `apps/sample-embedder`.
 
 ## Commands
 
@@ -22,7 +23,8 @@
 - Test all: `npm test`
 - Test one: `npm test -w @tenon/protocol`
 - Lint/typecheck: `npm run typecheck`
-- Run: no host app yet; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
+- Run: no host broker yet; the M0 spike runs with `npm run m0` (see `spikes/m0/README.md`).
+- Browser e2e (execution realm): `TENON_CDP_URL=… npm run test:e2e -w @tenon/host`; Playwright launch is the default in a browser-capable environment.
 
 ## Conventions
 
@@ -33,6 +35,7 @@
 - Requirements use stable, non-numeric IDs; planned behaviour stays in `changes/` until implemented and verified (nanospec shared rules, `.opencode/skills/nsx-init/references/rules.md`).
 - Protocol message shapes and limits live in `@tenon/protocol`; do not duplicate them in host or SDK code.
 - Runtime assets are copied from the npm `three` package into `@tenon/runtime-three/dist/three-0.180.0/` with a SHA-256 manifest; the build fails on a version mismatch.
+- The execution build externalizes `three` and `three/addons/*` so the generator and `GLTFExporter` share the pinned runtime instance through the import map; do not bundle a second copy.
 - Include only allowlisted imports; a generator needing another library must bundle it into its source, and the bundle hash covers it (`SPEC.md` §8.4).
 
 ## Boundaries

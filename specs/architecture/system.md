@@ -33,7 +33,8 @@
 |---|---|---|---|
 | `@tenon/protocol` | Message types, validators, limits, error codes and SHA-256 helpers (`SPEC.md` §§8.1, 8.6, 9) | none | `packages/protocol/` |
 | `@tenon/runtime-three` | Immutable pinned three.js `0.180.0` assets, import-map helper and hash manifest (`SPEC.md` §§8.2, 8.4, 10.3) | npm `three@0.180.0` | `packages/runtime-three/` |
-| Host broker | Trusted static app: handshake/transport, session manager, source verifier, execution supervisor, runtime loader, output validator and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/runtime-three`; execution realm | `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
+| Execution realm | Sandboxed document: blob import, entry call, ABI/material checks, GLTF export and transferred result (`SPEC.md` §§6.2, 8.2-8.3) | `@tenon/protocol`; `@tenon/runtime-three`; import map | `apps/host/src/execution/`; `apps/host/v1/execution.html` |
+| Host broker | Trusted static app: handshake/transport, session manager, source verifier, execution supervisor, runtime loader, output validator and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/runtime-three`; execution realm | `apps/host/`; `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
 | Client SDK / Web Component | Public embedder API; iframe and port lifecycle; run coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
 | `TENON_generator` extension | Canonical glTF payload, parameter model, ABI and isolated-output contract (`TENON_generator.md`) | glTF 2.0; ESM; three.js `0.180.0`; SHA-256 | `TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`; [module-tenon-generator-extension.md](module-tenon-generator-extension.md) |
 

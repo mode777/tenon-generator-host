@@ -29,6 +29,9 @@ Purpose: trusted static application that brokers sessions and isolates generator
 - Constants: source 2 MiB, GLB 8 MiB, 256 value entries, load timeout 5 s, run timeout 12 s, session idle 5 min, one active run per session, JSON chunk 2 MiB (`SPEC.md` §8.6).
 - The host self-sandboxes with a CSP `sandbox allow-scripts` header, so it remains opaque even when the embedder omits the iframe `sandbox` attribute (`SPEC.md` §7.1; D-03).
 - The execution realm authorizes its inline import map with a build-time CSP SHA-256; the hash covers the exact import-map text and must be regenerated when it changes (`SPEC.md` §7.3; D-14; `spikes/m0/report.md`).
+- Host-to-realm transport uses `exec-init`/`exec-ready`/`exec-run`/`exec-result`/`exec-error` over a private port with a nonce and run ID (`apps/host/src/execution-protocol.ts`).
+- The execution build externalizes `three` and `three/addons/*`, so the generator and `GLTFExporter` share the pinned runtime through the import map (`apps/host/vite.config.ts`).
+- Basic ABI/material checks run in the execution realm; full GLB validation and stats belong to the output validator (stage 04).
 - The host must remain stateless: in-memory state and HTTP cache only, no cookies, storage or analytics in the execution path (`SPEC.md` §§7.2, 10.4).
 - A public any-generator host is a code-execution endpoint; beta deployment should use an embedder allowlist or registry (`SPEC.md` §7.6; D-13).
 

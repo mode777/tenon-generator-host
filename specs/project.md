@@ -2,7 +2,7 @@
 
 > A standalone, embeddable browser runtime for TENON generators, plus the canonical `TENON_generator` glTF extension specification.
 
-**Status:** specification, M0 spike and foundation packages; host implementation is in progress under `changes/change-host-v1/`. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
+**Status:** specification, M0 spike, foundation packages and execution realm; host broker, validator and SDK are in progress under `changes/change-host-v1/`. The host specification is Draft 0.1 (`SPEC.md`); the extension is a standalone draft and is not a Khronos-registered glTF extension (`TENON_generator.md`).
 
 ## Scope
 

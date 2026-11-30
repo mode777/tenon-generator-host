@@ -40,7 +40,7 @@ The repository is currently specification-only, and `AGENTS.md` forbids host imp
 
 - [x] 01-m0-spike: Answer every M0 question with a checked-in harness, measurements and a go/no-go report for the specified isolation model. — depends on: none
 - [x] 02-workspace-protocol-runtime: Establish the npm workspace, TypeScript/Vite/Vitest/Playwright tooling, protocol package and pinned three.js `0.180.0` runtime catalog with passing build/test commands. — depends on: 01
-- [ ] 03-execution-realm: Run a blob-imported generator against the pinned runtime in a sandboxed execution document, call its entry and return a GLB or stable error. — depends on: 02
+- [x] 03-execution-realm: Run a blob-imported generator against the pinned runtime in a sandboxed execution document, call its entry and return a GLB or stable error. — depends on: 02
 - [ ] 04-output-validator: Validate GLB container/JSON/content limits, reject unsafe output and compute stats/hashes from fixtures. — depends on: 02
 - [ ] 05-host-broker: Provide the static host document with handshake, sessions, source verification, fresh-realm supervision, timeouts/cancel/dispose and validated result transfer. — depends on: 02, 03, 04
 - [ ] 06-client-sdk: Provide the typed SDK and Web Component with iframe/port lifecycle, run coalescing, consent metadata, typed errors, configurable `src` and cleanup. — depends on: 05
