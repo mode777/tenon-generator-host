@@ -4,7 +4,8 @@
 **Date:** 2026-11-30
 **Repository:** <https://github.com/mode777/tenon-generator-host>
 **Related:** `exo-gltf` D-17/D-19, `tenon` generator model,
-`exo-polyfork` `TENON_generator` export
+`exo-polyfork` `TENON_generator` exporter; canonical extension specification:
+[TENON_generator.md](TENON_generator.md)
 
 ## 1. Summary
 
@@ -18,6 +19,9 @@ generator with new parameter values repeatedly.
 The host is a runtime, not an editor. It does not read or write workspaces,
 does not own consent UI, does not persist data, and does not mutate glTF
 documents. The Exo `exo-gltf` plugin is the first consumer.
+
+The generator payload, parameter model and source reference are specified in the
+canonical [TENON_generator extension specification](TENON_generator.md).
 
 ## 2. Motivation
 
@@ -838,7 +842,10 @@ The spike must answer these before implementation:
 - `exo-gltf` `plugin/src/tenon-sandbox.ts`, `tenon-source.ts`,
   `tenon-output.ts`.
 - `tenon` `docs/technical-decisions.md` generator model.
-- `exo-polyfork` `docs/extension/TENON_generator.md`.
+- [TENON_generator extension specification](TENON_generator.md) and
+  [JSON schema](TENON_generator.schema.json).
+- `exo-polyfork` exporter:
+  <https://github.com/mode777/exo-polyfork/blob/main/plugin/src/tenon.ts>.
 - HTML Standard: iframe sandboxing.
 - CSP: `sandbox`, `frame-ancestors`.
 - MDN: `<iframe>` sandbox, `Content-Security-Policy: sandbox`.

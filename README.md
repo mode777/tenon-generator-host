@@ -13,9 +13,16 @@ a session and run the same generator with new parameter values repeatedly.
 It is a runtime, not an editor. It does not read or write workspaces, does not
 own consent UI, does not persist data, and does not mutate glTF documents.
 
+The repository also owns the canonical `TENON_generator` glTF extension
+specification, its JSON schema and its example payload.
+
 ## Documents
 
 - [System specification](SPEC.md)
+- [TENON_generator extension specification](TENON_generator.md) — canonical
+  glTF 2.0 payload and parameter format
+- [Extension JSON schema](TENON_generator.schema.json)
+- [Extension example payload](TENON_generator.example.json)
 - [Agent guidance](AGENTS.md)
 
 ## Related repositories

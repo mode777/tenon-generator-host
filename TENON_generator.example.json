@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "generator": {
+    "format": "javascript-esm",
+    "formatVersion": 1,
+    "entry": "createAsset",
+    "abi": {
+      "input": {
+        "kind": "parameter-object"
+      },
+      "output": {
+        "kind": "object3d"
+      }
+    },
+    "runtime": {
+      "name": "three",
+      "version": "0.180.0"
+    },
+    "url": "https://polyfork.dev/cdn/stable-57d8b1.mjs",
+    "sha256": "2f33e9804465711eff60bd0a4b08dee0a5bd2ebc4111e8ddafcd4f9082b5f488",
+    "imports": {
+      "three": "https://unpkg.com/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.180.0/examples/jsm/"
+    },
+    "license": {
+      "name": "Polyfork",
+      "url": "https://polyfork.dev/licensing"
+    }
+  },
+  "parameters": {
+    "schema": [
+      {
+        "key": "faction",
+        "type": "string",
+        "enum": ["none", "wei", "shu", "wu"],
+        "control": "select",
+        "default": "none",
+        "title": "Faction",
+        "description": "Kit-wide faction colourway. Recolours the glazed roof ridge cap, the lacquered bracket sets and the gate-post caps. None (default) shows no allegiance: the ridge cap and its tips are the same grey as the roof tiles, and the lacquer is plain Han red. Wei: deep-blue ridge with pale-blue lacquer. Shu: green ridge with red lacquer. Wu: red ridge, brown lacquer and dark-wood timber."
+      },
+      {
+        "key": "roofForm",
+        "type": "string",
+        "enum": ["gable", "lean-to"],
+        "control": "select",
+        "default": "gable",
+        "title": "Roof form",
+        "description": "Gable: two straight tile slopes meeting at a central ridge, triangular plank gable ends. Lean-to: one straight slope rising from the open front to a ridge along the back edge, the rammed-earth back wall rising taller and the side walls becoming sloped-top trapezoids.",
+        "metadata": { "affects": "geometry" }
+      },
+      {
+        "key": "roofPitch",
+        "type": "number",
+        "minimum": 20,
+        "maximum": 36,
+        "multipleOf": 1,
+        "control": "range",
+        "default": 27,
+        "title": "Roof pitch",
+        "description": "Slope of the tile roof in degrees. 20 is a low, wide-eaved shed; 36 a steep, tall roof with taller gable triangles (the lean-to uses half this rise per metre). Eave height stays at one 3 m storey.",
+        "metadata": { "affects": "geometry" }
+      },
+      {
+        "key": "tipLift",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0.5,
+        "multipleOf": 0.05,
+        "control": "range",
+        "default": 0.25,
+        "title": "Ridge tip lift",
+        "description": "How far the two ends of the ridge cap turn up, in metres. 0 is a dead-straight ridge; 0.5 is a bold Han upturned tip at each gable.",
+        "metadata": { "affects": "geometry" }
+      },
+      {
+        "key": "partitionHeight",
+        "type": "number",
+        "minimum": 1.2,
+        "maximum": 2.2,
+        "multipleOf": 0.05,
+        "control": "range",
+        "default": 1.6,
+        "title": "Partition height",
+        "description": "Height of the plank stall partitions at the back wall, in metres; they step down toward the front. 1.2 is a low divider you can see over; 2.2 is a tall boarded screen that hides the neighbouring stall.",
+        "metadata": { "affects": "geometry" }
+      },
+      {
+        "key": "tone",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "multipleOf": 0.05,
+        "control": "range",
+        "default": 0.35,
+        "title": "Tone variation",
+        "description": "How far each sawn plank and rammed-earth course drifts from its base colour, as separately made stock does. 0 is a uniform surface, 0.35 a normal batch, 1 a deliberately mixed reclaimed one. Changes no geometry at any value."
+      },
+      {
+        "key": "platform",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#c8b89e",
+        "title": "Platform earth",
+        "description": "Stamped-earth platform and steps."
+      },
+      {
+        "key": "wall",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#b49970",
+        "title": "Rammed earth",
+        "description": "Muted loess rammed-earth back wall with tamping bands."
+      },
+      {
+        "key": "timber",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#413f43",
+        "title": "Timber frame",
+        "description": "Dark posts, beams, front fence panels, gates and roof underside."
+      },
+      {
+        "key": "planks",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#6b4326",
+        "title": "Planks",
+        "description": "Sawn plank side walls, stall partitions and feed troughs."
+      },
+      {
+        "key": "tile",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#6d6660",
+        "title": "Roof tile",
+        "description": "Grey fired roof tiles and barrel-tile ribs."
+      },
+      {
+        "key": "ridge",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#6d6660",
+        "title": "Ridge trim",
+        "description": "Glazed ridge cap with upturned tips (faction colour; with faction none it follows the roof tile colour)."
+      },
+      {
+        "key": "lacquer",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#8c3a2c",
+        "title": "Lacquer",
+        "description": "Lacquered dougong bracket sets and gate-post caps (faction accent)."
+      },
+      {
+        "key": "stone",
+        "type": "string",
+        "format": "color",
+        "control": "color",
+        "default": "#887d74",
+        "title": "Stone plinths",
+        "description": "Square stone bases under the front posts."
+      }
+    ],
+    "values": {
+      "faction": "wei",
+      "roofForm": "gable",
+      "roofPitch": 30,
+      "tipLift": 0.3,
+      "partitionHeight": 1.6,
+      "tone": 0.35,
+      "platform": "#c8b89e",
+      "wall": "#b49970",
+      "timber": "#413f43",
+      "planks": "#6b4326",
+      "tile": "#6d6660",
+      "ridge": "#688795",
+      "lacquer": "#749aa5",
+      "stone": "#887d74"
+    },
+    "presets": {
+      "none": {
+        "faction": "none",
+        "platform": "#c8b89e",
+        "wall": "#b49970",
+        "timber": "#413f43",
+        "planks": "#6b4326",
+        "tile": "#6d6660",
+        "ridge": "#6d6660",
+        "lacquer": "#8c3a2c",
+        "stone": "#887d74"
+      },
+      "shu": {
+        "faction": "shu",
+        "platform": "#c8b89e",
+        "wall": "#b49970",
+        "timber": "#413f43",
+        "planks": "#6b4326",
+        "tile": "#6d6660",
+        "ridge": "#546e28",
+        "lacquer": "#8c3a2c",
+        "stone": "#887d74"
+      },
+      "wei": {
+        "faction": "wei",
+        "platform": "#c8b89e",
+        "wall": "#b49970",
+        "timber": "#413f43",
+        "planks": "#6b4326",
+        "tile": "#6d6660",
+        "ridge": "#688795",
+        "lacquer": "#749aa5",
+        "stone": "#887d74"
+      },
+      "wu": {
+        "faction": "wu",
+        "platform": "#c8b89e",
+        "wall": "#b49970",
+        "timber": "#4e301c",
+        "planks": "#6b4326",
+        "tile": "#6d6660",
+        "ridge": "#8c3a2c",
+        "lacquer": "#7f5430",
+        "stone": "#887d74"
+      }
+    }
+  },
+  "provenance": {
+    "assetId": "stable-57d8b1",
+    "title": "Stable",
+    "url": "https://polyfork.dev/asset/stable-57d8b1"
+  }
+}

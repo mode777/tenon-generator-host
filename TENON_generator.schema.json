@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TENON_generator",
+  "description": "Draft glTF 2.0 node extension for a parametric generator and its parameter model.",
+  "type": "object",
+  "required": ["version", "generator", "parameters"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Envelope version. The current version is 1."
+    },
+    "generator": {
+      "$ref": "#/$defs/generator"
+    },
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "scalar": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" }
+      ]
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "license": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/httpsUrl" },
+        "notice": { "type": "string" },
+        "spdx": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "abi": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        },
+        "output": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "generator": {
+      "type": "object",
+      "required": ["format", "formatVersion", "entry", "abi", "sha256"],
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Generator format. Version 1 defines javascript-esm."
+        },
+        "formatVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Version of the format and ABI definition. Version 1 is the current draft."
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the exported function to call. Use default for the default export."
+        },
+        "abi": {
+          "$ref": "#/$defs/abi"
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl",
+          "description": "HTTPS location of the generator source."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Inline generator source. Takes precedence over url when present."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Lowercase hex SHA-256 of the source used for this export."
+        },
+        "imports": {
+          "type": "object",
+          "description": "Import Maps imports fragment used to resolve bare specifiers in the source.",
+          "additionalProperties": {
+            "$ref": "#/$defs/httpsUrl"
+          }
+        },
+        "license": {
+          "$ref": "#/$defs/license"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      },
+      "anyOf": [
+        { "required": ["source"] },
+        { "required": ["url"] }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "format": { "const": "javascript-esm" }
+            },
+            "required": ["format"]
+          },
+          "then": {
+            "required": ["runtime"],
+            "properties": {
+              "abi": {
+                "properties": {
+                  "input": {
+                    "properties": {
+                      "kind": { "const": "parameter-object" }
+                    }
+                  },
+                  "output": {
+                    "properties": {
+                      "kind": { "const": "object3d" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["key", "type"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+        },
+        "type": {
+          "enum": ["number", "integer", "boolean", "string"]
+        },
+        "default": {
+          "$ref": "#/$defs/scalar"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "multipleOf": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Value format hint. Version 1 defines color."
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "description": "UI control hint: range, select, color, toggle or text."
+        },
+        "unit": {
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      },
+      "additionalProperties": true
+    },
+    "parameters": {
+      "type": "object",
+      "required": ["schema", "values"],
+      "properties": {
+        "schema": {
+          "type": "array",
+          "description": "Ordered parameter descriptors. Array order is display order.",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "values": {
+          "type": "object",
+          "description": "Current values passed to the generator. Missing keys fall back to descriptor defaults.",
+          "additionalProperties": {
+            "$ref": "#/$defs/scalar"
+          }
+        },
+        "presets": {
+          "type": "object",
+          "description": "Named partial value maps used as UI shortcuts.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/scalar"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

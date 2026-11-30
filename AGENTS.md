@@ -3,16 +3,22 @@
 ## What this repository is
 
 `tenon-generator-host` is a **specification-only** repository for a standalone,
-embeddable TENON generator runtime. There is no implementation yet.
+embeddable TENON generator runtime. There is no implementation yet. It also owns
+the canonical `TENON_generator` glTF extension specification, its JSON schema and
+its example payload.
 
-`SPEC.md` is authoritative. Do not implement, scaffold, or deploy the host
-until the user asks for implementation and the M0 spike has answered the open
-questions in the specification.
+`SPEC.md` is authoritative for the host. `TENON_generator.md` is authoritative
+for the glTF extension. Do not implement, scaffold, or deploy the host until the
+user asks for implementation and the M0 spike has answered the open questions in
+the specification.
 
 ## Rules
 
 - Keep the specification and README consistent. If a decision changes, update
   the decision log and every affected section.
+- Keep `TENON_generator.md`, its schema and its example canonical here. Other
+  repositories reference them; do not copy the specification back into a
+  consumer repository.
 - Do not silently turn a proposed decision into an implemented one. The
   decision log marks items as `Proposed`; implementation starts only after the
   user accepts the relevant decisions.
@@ -31,4 +37,5 @@ questions in the specification.
 
 - `mode777/exo-gltf` — first consumer and current local sandbox.
 - `mode777/tenon` — TENON authoring model.
-- `mode777/exo-polyfork` — Polyfork `TENON_generator` exporter.
+- `mode777/exo-polyfork` — Polyfork `TENON_generator` exporter; references the
+  canonical extension specification here.
