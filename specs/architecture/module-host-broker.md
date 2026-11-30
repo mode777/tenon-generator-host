@@ -1,0 +1,44 @@
+# Module: Host broker
+
+Purpose: trusted static application that brokers sessions and isolates generator execution. | Code: none — specified in `SPEC.md` §§6, 9-10.
+
+**Status:** specification only.
+
+## Responsibilities
+
+- Accept exactly one `host-init` from the parent, verify `event.source === window.parent`, and bind the private `MessagePort` (`SPEC.md` §9.1).
+- Validate every message shape and request ID; reject unknown or malformed traffic with a stable error (`SPEC.md` §9.1, §9.5).
+- Manage session creation, idle expiry and disposal; allow one active run per session (`SPEC.md` §9.4).
+- Re-encode source text as UTF-8, enforce the size limit and verify SHA-256 before execution; never fetch source (`SPEC.md` §8.1).
+- Create a fresh nested opaque-origin execution realm per run; send source, entry, values and runtime profile; destroy the realm on completion, cancel, timeout or error (`SPEC.md` §6.2, §9.4).
+- Serve and report the pinned runtime profile (`three@0.180.0`, `tenon-generator-v1`) and reject unsupported runtimes (`SPEC.md` §8.2).
+- Validate the exported GLB and compute stats, warnings and output hash before returning it (`SPEC.md` §8.5).
+- Transfer the GLB `ArrayBuffer` and metadata over the private port (`SPEC.md` §9.1, §9.3).
+
+## Interface
+
+- Embedder → host: `host-init`, `createSession`, `run`, `cancel`, `dispose` (`SPEC.md` §9.3).
+- Host → embedder: `ready`, `sessionReady`, `progress`, `result`, `disposed`, `error`, `sessionExpired` (`SPEC.md` §9.3).
+- Host → execution realm: source text, entry, values, runtime profile; returns a serialized GLB or failure (`SPEC.md` §§6.2, 8.3).
+- Input: generator descriptor with source text plus SHA-256, entry, runtime and metadata; `run` values as scalar pairs (`SPEC.md` §9.3).
+- Output: validated GLB plus `stats`, `extensionsUsed`, `extensionsRequired`, `warnings`, `runtimeRevision`, `sourceSha256`, `outputSha256`; or a structured error (`SPEC.md` §9.3, §9.5).
+
+## Relevant details (optional)
+
+- The host document is warm and long-lived for a session; the execution realm is never reused in v1 (`SPEC.md` §6.2; D-07).
+- Constants: source 2 MiB, GLB 8 MiB, 256 value entries, load timeout 5 s, run timeout 12 s, session idle 5 min, one active run per session, JSON chunk 2 MiB (`SPEC.md` §8.6).
+- The host self-sandboxes with a CSP `sandbox allow-scripts` header, so it remains opaque even when the embedder omits the iframe `sandbox` attribute (`SPEC.md` §7.1; D-03).
+- The host must remain stateless: in-memory state and HTTP cache only, no cookies, storage or analytics in the execution path (`SPEC.md` §§7.2, 10.4).
+- A public any-generator host is a code-execution endpoint; beta deployment should use an embedder allowlist or registry (`SPEC.md` §7.6; D-13).
+
+## Dependencies (optional)
+
+- Uses: runtime catalog, browser CSP/sandbox, nested execution realm.
+- Used by: client SDK / embedder.
+
+## Decisions (optional)
+
+| Date | Decision | Why | Alternatives | Status |
+|---|---|---|---|---|
+| 2026-11-30 | Warm broker with a fresh realm per run | Prevents state, timer and memory leakage between runs (`SPEC.md` §6.2) | Resident realm; deferred | Proposed |
+| 2026-11-30 | Host validates output and enforces limits | Rejects malicious or malformed GLB before the embedder parses it (`SPEC.md` §8.5) | Trust the generator output; rejected | Proposed |

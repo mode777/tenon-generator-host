@@ -39,3 +39,20 @@ the specification.
 - `mode777/tenon` — TENON authoring model.
 - `mode777/exo-polyfork` — Polyfork `TENON_generator` exporter; references the
   canonical extension specification here.
+
+## Nanospec docs
+
+Read the [project](specs/project.md), [tech stack](specs/tech-stack.md) and
+[memory](specs/memory.md) first; read other specs only when relevant.
+
+- [Project](specs/project.md)
+- [Tech stack](specs/tech-stack.md)
+- [Memory](specs/memory.md)
+- [Requirements](specs/requirements/)
+- [System architecture](specs/architecture/system.md)
+- [Module architecture](specs/architecture/)
+- [Active changes](changes/)
+- [Archived changes](changes/archive/)
+
+Baseline specs are updated only through `nsx-init`, `nsx-explore` and
+`nsx-sync`; `nsx-retro` may update `memory.md` only.
