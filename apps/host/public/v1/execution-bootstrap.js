@@ -34,7 +34,6 @@
     if (!isRecord(imports)) return false;
     const entries = Object.entries(imports);
     if (entries.length === 0 || entries.length > 64) return false;
-    if (!Object.hasOwn(imports, 'three/addons/')) return false;
     return entries.every(
       ([key, value]) => typeof key === 'string' && key.length > 0 && isHttpsUrl(value),
     );

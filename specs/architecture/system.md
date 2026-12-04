@@ -19,7 +19,7 @@
 - Reference deployment is a static client-side app; server-side/headless execution is operator-supplied and must provide its own isolation (`SPEC.md` §§3.3, 10.1; D-01).
 - Host and execution realm are opaque via CSP `sandbox allow-scripts`; no `allow-same-origin` (`SPEC.md` §7.1; D-03).
 - Embedder acquires and verifies source and owns consent; the host accepts text plus SHA-256 and never fetches source (`SPEC.md` §§7.5, 8.1; D-04).
-- `generator.imports` is required and authoritative; the host ships no runtime and adds no local fallback. Values are absolute HTTPS URLs without credentials; `three/addons/` is required (`SPEC.md` §8.4; D-05).
+- `generator.imports` is required and authoritative; the host ships no runtime and adds no local fallback. Values are absolute HTTPS URLs without credentials; no specific specifier keys are required, so generators can choose their own libraries and versions (`SPEC.md` §8.4; D-05).
 - GLB output only, validated before return (`SPEC.md` §8.5; D-06, D-12).
 - Warm broker session with a fresh nested realm per run (`SPEC.md` §6.2; D-07).
 - A deployment that claims response-header self-sandboxing requires a header-capable host on a dedicated origin (`SPEC.md` §10.1; D-10). The GitHub Pages deployment uses meta CSP plus the embedder iframe sandbox and documents its limitations (`SPEC.md` §10.5; D-17).

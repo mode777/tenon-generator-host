@@ -346,7 +346,7 @@ sandbox allow-scripts;
 | Malicious generator reads parent DOM | Opaque origin; cross-origin SOP; no parent access |
 | Malicious generator exfiltrates data | Opaque origin and no storage/parent DOM; HTTPS network is allowed by design (CDN modules and optional fetch). Consent shows CDN origins; do not send secrets to untrusted generators |
 | CDN module is compromised, changes or is unavailable | Treat CDN code as untrusted in the same sandbox; validate output; return a stable `import` error naming the URL; no local fallback |
-| Import map points at unsafe or oversized URLs | Require absolute HTTPS values without credentials; require `three/addons/`; bound entries, keys and URL length; reject before execution |
+| Import map points at unsafe or oversized URLs | Require absolute HTTPS values without credentials; bound entries, keys and URL length; reject before execution. No specific keys are hard-coded |
 | Generator navigates top / opens popups / downloads | Sandbox without those tokens |
 | Generator returns malicious GLB | Output validation; size/structure/URI/extension checks; embedder/SDK limits |
 | Compromised host serves malicious code | Dedicated origin; no secrets; versioned static deploy; self-host option; client can pin a version |
@@ -412,17 +412,22 @@ sandbox allow-scripts;
 - `generator.imports` is required for `javascript-esm` generators and is the
   authoritative HTML Import Maps `imports` fragment. The host MUST NOT merge
   local defaults into it and MUST NOT fall back to a vendored runtime.
-- The map MUST contain at least `three/addons/`.
+- The map MUST be non-empty. No specific keys are required: the map is
+  generator-owned and may use any library names or versions.
 - Every key MUST be a non-empty bare specifier or specifier prefix of at most
   256 characters. Every value MUST be an absolute `https://` URL of at most
   2048 characters with no URL credentials. The map is limited to 32 entries.
 - A key ending in `/` MUST map to a URL ending in `/`.
 - The host MUST reject `http:`, relative, `data:`, `blob:`, `javascript:`,
-  credentialed, empty-key/empty-value, missing-`three/addons/` and oversized
-  maps before execution.
+  credentialed, empty-key/empty-value and oversized maps before execution.
 - The map is passed to the fresh execution realm and installed before the first
-  module resolution. `three` and every `three/addons/` module MUST load from the
-  supplied CDN URLs; the host serves no `/runtimes/` copy.
+  module resolution. Every bare specifier used by the generator or the host
+  exporter MUST resolve through the supplied map; the host serves no
+  `/runtimes/` copy and adds no defaults.
+- The host's GLTF exporter is bundled host code; its bare `three` import is
+  resolved by the same map. A map without `three` is accepted at session
+  creation, but the run then fails with the stable `import` error naming
+  `three`.
 - The generator MUST NOT use relative or absolute-path imports, `import.meta`,
   dynamic `import()`, `eval` or `new Function`.
 - Additional bare specifiers MAY be declared and load from their supplied HTTPS
@@ -906,8 +911,8 @@ headers and a dedicated origin. The GitHub Pages profile is implemented by
     `ConvexGeometry` and its `math/ConvexHull.js` dependency from the supplied
     CDN and returns a validated GLB.
 16. Import maps with non-HTTPS, relative, `data:`, `blob:`, `javascript:`,
-    credentialed, empty, missing-`three/addons/` or oversized entries are
-    rejected before execution.
+    credentialed, empty or oversized entries are rejected before execution.
+    No specific keys are required.
 
 Criteria 8 and 9 describe the header-capable profile. The GitHub Pages
 deployment profile in §10.5 does not claim them; it relies on the embedder

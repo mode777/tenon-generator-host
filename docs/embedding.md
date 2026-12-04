@@ -52,12 +52,11 @@ const result = await session.run([
 Import Maps fragment for `three` and `three/addons/`:
 
 - Values must be absolute `https://` URLs without credentials.
-- The map must contain `three/addons/`. A `three` entry is optional; if the
-  generator imports `three`, it must be declared or the import fails.
-- A prefix key (`three/addons/`) must map to a URL ending in `/`.
+- No specific keys are required. Define every bare specifier the generator
+  imports, including `three` and any addons it uses.
+- A prefix key (for example `three/addons/`) must map to a URL ending in `/`.
 - The host rejects `http:`, relative, `data:`, `blob:`, `javascript:`,
-  credentialed, empty, missing-`three/addons/` and oversized maps before
-  execution.
+  credentialed, empty and oversized maps before execution.
 - The host does not merge defaults and has no local runtime fallback.
 
 Every `three` and `three/addons/` request goes from the opaque execution realm

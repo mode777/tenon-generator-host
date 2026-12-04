@@ -136,7 +136,7 @@ describe('createSession', () => {
     }
   });
 
-  it('requires the three/addons/ entry but accepts a map without a three entry', () => {
+  it('accepts maps without three or three/addons/ entries', () => {
     const { three: _three, ...noThree } = IMPORTS;
     const { 'three/addons/': _addons, ...noAddons } = IMPORTS;
     expect(
@@ -144,7 +144,16 @@ describe('createSession', () => {
     ).toBe(true);
     expect(
       validateCreateSession(session({ generator: generator({ imports: noAddons }) })).ok,
-    ).toBe(false);
+    ).toBe(true);
+    expect(
+      validateCreateSession(
+        session({
+          generator: generator({
+            imports: { 'some-library': 'https://cdn.example/some-library.js' },
+          }),
+        }),
+      ).ok,
+    ).toBe(true);
   });
 
   it('requires prefix entries to map to a trailing-slash URL', () => {

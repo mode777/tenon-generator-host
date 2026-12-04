@@ -61,6 +61,9 @@ try {
   check(caseResult(results, 'plain').error?.code === 'abi-output', 'plain: wrong code');
   check(caseResult(results, 'shader').error?.code === 'material', 'shader: wrong code');
   check(caseResult(results, 'badImport').error?.code === 'import', 'badImport: wrong code');
+  const noAddons = caseResult(results, 'noAddons');
+  check(noAddons.ok === true, 'noAddons: run failed');
+  check(Number(noAddons.glbBytes) > 0, 'noAddons: no GLB bytes');
   const convex = caseResult(results, 'convex');
   check(convex.ok === true, 'convex: run failed');
   check(Number(convex.glbBytes) > 0, 'convex: no GLB bytes');

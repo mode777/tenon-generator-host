@@ -43,7 +43,7 @@
 - Mark decisions in the decision log as `Proposed` until the user accepts them; do not present proposed decisions as implemented (`AGENTS.md`, `SPEC.md` §17).
 - Requirements use stable, non-numeric IDs; planned behaviour stays in `changes/` until implemented and verified (nanospec shared rules, `.opencode/skills/nsx-init/references/rules.md`).
 - Protocol message shapes and limits live in `@tenon/protocol`; do not duplicate them in host or SDK code.
-- The host ships no three.js runtime. `generator.imports` is required for `javascript-esm`, must contain `three/addons/`, and every value must be an absolute HTTPS URL without credentials; the map is authoritative and there is no local fallback.
+- The host ships no three.js runtime. `generator.imports` is required for `javascript-esm`, must be non-empty, and every value must be an absolute HTTPS URL without credentials; no specific specifier keys are required. The map is authoritative and there is no local fallback.
 - The execution build externalizes `three` and `three/addons/*`; the classic bootstrap installs the per-session import map before the execution entry and generator blob module resolve. Do not bundle a runtime copy.
 - GLB output goes through `@tenon/output-validator`; the v1 extension allowlist is core glTF 2.0 plus `KHR_materials_unlit` (D-16).
 - Embedders use `@tenon/sdk`; it never fetches source, never uses `allow-same-origin`, and debug events exclude source/values (`packages/sdk/README.md`).

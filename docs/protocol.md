@@ -42,12 +42,12 @@ required and is the authoritative import map:
 }
 ```
 
-- `three/addons/` is required. A `three` entry is optional; if the generator
-  imports `three`, it must be declared or the import fails.
+- No specific keys are required. The map is generator-owned and may use any
+  library names or versions; the generator and the host exporter resolve their
+  bare specifiers through it.
 - Every value must be an absolute `https://` URL without credentials.
 - The host rejects `http:`, relative, `data:`, `blob:`, `javascript:`,
-  credentialed, empty, missing-`three/addons/` and oversized maps before
-  execution.
+  credentialed, empty and oversized maps before execution.
 - The map is installed before the first module resolution. The host does not
   merge defaults or use a local runtime.
 

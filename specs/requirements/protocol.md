@@ -16,8 +16,8 @@
 
 - `PROTO-IMPORTS` — Carries and validates the generator import map.
   Rationale: The import map is part of the generator descriptor and must be present before execution (`SPEC.md` §§8.4, 9.3; D-05).
-  The `createSession.generator` message shall require `imports` for `javascript-esm`, with at least `three/addons/` and absolute HTTPS values without credentials, and the host shall reject an unsafe or oversized map before execution. A `three` entry is optional; a generator that imports `three` must declare it.
-  Fit: A valid CDN map is accepted and echoed into the session; `http:`, relative, missing-`three/addons/` and oversized maps return `protocol`, while a map without `three` is accepted (`SPEC.md` §§14.15, 14.16).
+  The `createSession.generator` message shall require a non-empty `imports` map for `javascript-esm`, with absolute HTTPS values without credentials, and the host shall reject an unsafe or oversized map before execution. It shall not require specific keys; the generator defines its own libraries and versions.
+  Fit: A valid CDN map is accepted and echoed into the session; `http:`, relative, empty and oversized maps return `protocol`, while maps without `three` or `three/addons/` are accepted (`SPEC.md` §§14.15, 14.16).
 
 - `PROTO-MESSAGES` — Validates every message and echoes request IDs.
   Rationale: Malformed or unknown traffic must not reach session or execution logic (`SPEC.md` §9.1).

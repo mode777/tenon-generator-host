@@ -114,11 +114,14 @@ try {
     'importsMissing',
     'importsHttp',
     'importsRelative',
-    'importsNoAddons',
     'importsOversized',
   ]) {
     check(caseResult(data, name).code === 'protocol', `${name}: wrong code`);
   }
+  check(
+    caseResult(data, 'importsNoAddons').type === 'sessionReady',
+    'importsNoAddons: session was not accepted',
+  );
   check(caseResult(data, 'malformed').code === 'protocol', 'malformed: wrong code');
 
   const timeout = caseResult(data, 'timeout');

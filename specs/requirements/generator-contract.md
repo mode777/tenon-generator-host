@@ -21,7 +21,7 @@
 
 - `GEN-IMPORTS` — Resolves bare specifiers from the supplied CDN import map.
   Rationale: The embedder supplies the authoritative `three`/addon URLs; the host must not vendor a runtime or silently use local defaults (`SPEC.md` §8.4; D-05).
-  The host shall require `generator.imports` with `three/addons/`, require absolute HTTPS values without credentials and bounded sizes, install the map before module resolution, and reject relative, absolute-path or URL imports, `import.meta`, dynamic `import()`, `eval` and `new Function`. A `three` entry is optional; a generator that imports `three` must declare it.
+  The host shall require a non-empty `generator.imports` map with absolute HTTPS values without credentials and bounded sizes, install it before module resolution, and reject relative, absolute-path or URL imports, `import.meta`, dynamic `import()`, `eval` and `new Function`. It shall not require specific keys; the generator declares its own libraries and versions, and the host exporter uses the same `three` mapping.
   Fit: `ConvexGeometry` and its `ConvexHull.js` dependency resolve from the CDN, while an unsafe map or prohibited evaluation fails (`SPEC.md` §§14.5, 14.15, 14.16).
 
 - `GEN-EXPORT` — Exports one deterministic GLB root.

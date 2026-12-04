@@ -34,7 +34,9 @@ export default defineConfig({
     outDir: process.env.TENON_OUT_DIR ?? 'dist',
     emptyOutDir: true,
     rollupOptions: {
-      external: [/^three($|\/)/],
+      // Keep only the bare `three` specifier external: the import map supplies
+      // the generator's runtime, while the host bundles its own exporter.
+      external: [/^three$/],
       input: {
         embed: fileURLToPath(new URL('./v1/embed.html', import.meta.url)),
         execution: fileURLToPath(new URL('./v1/execution.html', import.meta.url)),

@@ -39,12 +39,12 @@ await session.dispose();
 await client.dispose();
 ```
 
-`imports` is required for `javascript-esm` generators. It is the authoritative
-import map for `three` and `three/addons/`; every value must be an absolute
-HTTPS URL, and the map must contain a `three/addons/` entry. A `three` entry is
-optional; if the generator imports `three`, it must be declared or the import
-fails. The execution realm loads the declared modules directly from the CDN.
-There is no local fallback.
+`imports` is required for `javascript-esm` generators. It is the authoritative,
+generator-owned import map; every value must be an absolute HTTPS URL. No
+specific keys are required: define every bare specifier the generator imports,
+including `three` and any addons it uses. A missing specifier fails at module
+load with the stable `import` error. The execution realm loads the declared
+modules directly from the CDN. There is no local fallback.
 
 Source acquisition, the import map and user consent stay with the embedder. The
 SDK does not fetch source or CDN modules.

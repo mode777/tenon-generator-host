@@ -87,12 +87,13 @@ D-18.
 
 ## Import maps
 
-`createSession` requires `generator.imports` for `javascript-esm`. It must
-contain at least `three/addons/`, and every value must be an absolute
-`https://` URL without credentials. A `three` entry is optional; if the
-generator imports `three`, it must be declared. The map is limited to 32
-entries; keys are at most 256 characters and URLs at most 2048 characters. The
-host does not merge defaults and does not fall back to a local runtime.
+`createSession` requires `generator.imports` for `javascript-esm`. It must be
+non-empty, and every value must be an absolute `https://` URL without
+credentials. No specific keys are required: define every bare specifier the
+generator imports, including `three` and any addons it uses. The map is limited
+to 32 entries; keys are at most 256 characters and URLs at most 2048
+characters. The host does not merge defaults and does not fall back to a local
+runtime.
 
 The sample embedder uses:
 

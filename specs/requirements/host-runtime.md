@@ -46,8 +46,8 @@
 
 - `HOST-IMPORTS-VALIDATE` — Rejects unsafe import maps.
   Rationale: An import map is executable module resolution and must not admit non-HTTPS, relative, credentialed or oversized targets (`SPEC.md` §§7.7, 8.4).
-  The host shall require a `three/addons/` entry, absolute `https://` values without credentials, non-empty bounded keys/values and a bounded entry count, and shall reject the session before execution when any check fails. A `three` entry is optional; a generator that imports `three` must declare it.
-  Fit: `http:`, relative, `data:`, `blob:`, `javascript:`, credentialed, missing-`three/addons/` and oversized maps return `protocol`; a map without `three` is accepted (`SPEC.md` §14.16).
+  The host shall require a non-empty map with absolute `https://` values without credentials, bounded keys/values and a bounded entry count, and shall reject the session before execution when any check fails. It shall not require or hard-code specific specifier keys; the map is generator-owned.
+  Fit: `http:`, relative, `data:`, `blob:`, `javascript:`, credentialed, empty and oversized maps return `protocol`; maps without `three` or `three/addons/` are accepted, and a missing required specifier fails at module load (`SPEC.md` §14.16).
 
 - `HOST-CDN-IMPORT-ERROR` — Names failed module loads.
   Rationale: Without a local fallback, embedders need to identify a CDN or specifier failure (`SPEC.md` §§8.4, 9.5).

@@ -37,12 +37,12 @@ the local fallback.
   Fit: a generator importing `three/addons/geometries/ConvexGeometry.js` resolves
   the addon and its relative `ConvexHull.js` dependency from the supplied CDN.
 - `HOST-IMPORTS-VALIDATE` — Rejects unsafe import maps: The host shall require a
-  `three/addons/` prefix entry, absolute HTTPS values without credentials,
-  non-empty bounded keys/values and a bounded entry count. A `three` entry is
-  optional; a generator that imports `three` must declare it.
-  Fit: `http:`, relative, `data:`, `blob:`, `javascript:`, credentialed,
-  missing-`three/addons/` and oversized maps are rejected with `protocol` before
-  execution; a map without `three` is accepted.
+  non-empty map with absolute HTTPS values without credentials, non-empty
+  bounded keys/values and a bounded entry count. No specific specifier keys are
+  required; the map is generator-owned.
+  Fit: `http:`, relative, `data:`, `blob:`, `javascript:`, credentialed, empty
+  and oversized maps are rejected with `protocol` before execution; maps
+  without `three` or `three/addons/` are accepted.
 - `HOST-CDN-IMPORT-ERROR` — Names failed module loads: On a module-load failure,
   the host shall return the stable `import` error with the failed specifier or
   URL in the message.
@@ -75,7 +75,8 @@ the local fallback.
 - Execution realm: `v1/execution.html` becomes a classic bootstrap page with no
   static import map. The bootstrap receives `exec-init.imports`, inserts one
   import map element before any module script, then dynamically imports the
-  fixed execution entry. Decision: dynamically inserted import map — the map is
+  fixed execution entry. The host's GLTF exporter is bundled host code whose
+  bare `three` import resolves through the same map. Decision: dynamically inserted import map — the map is
   per descriptor, static hosting cannot vary the HTML, and the map must precede
   the first module resolution. Alternatives: local runtime fallback (rejected);
   source/template rewriting (rejected); a data/blob document (CSP inheritance
@@ -113,8 +114,9 @@ the local fallback.
 - [x] AC2 No `/runtimes/` request; all `three`/addon requests go to the CDN —
   validate: Playwright request log in the sample acceptance suite.
 - [x] AC3 Non-HTTPS, relative, `data:`, `blob:`, `javascript:`, credentialed,
-  missing-`three/addons/` and oversized maps are rejected; a map without
-  `three` is accepted — validate: protocol unit tests and broker harness.
+  empty and oversized maps are rejected; maps without `three` or
+  `three/addons/` are accepted — validate: protocol unit tests and broker
+  harness.
 - [x] AC4 Storage/DOM access remains blocked; the iframe stays opaque —
   validate: existing sample isolation probes.
 - [x] AC5 Sample embedder sends a CDN map and shows CDN origins — validate:
@@ -143,6 +145,8 @@ the local fallback.
   acceptance and `/tenon/` self-host e2e suites pass.
 - The sample acceptance log shows `ConvexGeometry.js` and `math/ConvexHull.js`
   requests to `cdn.jsdelivr.net`, successful GLBs and no `/runtimes/` request.
+- The execution suite's `noAddons` case runs a box with only a `three` mapping;
+  the host exporter is bundled and does not require `three/addons/`.
 - `storageDenied: true`, no page errors and no `/runtimes/` entries in the host
   build manifest.
 

@@ -223,10 +223,6 @@ function expectImports(value: unknown, path: string, limits: Limits): Record<str
     }
     imports[key] = url;
   }
-  check(
-    Object.hasOwn(imports, 'three/addons/'),
-    `${path} must include a "three/addons/" entry`,
-  );
   return imports;
 }
 

@@ -408,10 +408,11 @@ Consumers have two valid strategies:
    must be installed before the first module resolution in that realm.
 
 The reference host in `tenon-generator-host` uses strategy 2 exclusively:
-`imports` is required for `javascript-esm`, must contain `three/addons/`, and
-every value must be an absolute HTTPS URL without credentials. A `three` entry
-is optional; a generator that imports `three` must declare it. The host does
-not ship a local runtime, does not merge defaults and has no fallback. It validates and bounds the map, then installs it in the fresh
+`imports` is required for `javascript-esm`, must be non-empty, and every value
+must be an absolute HTTPS URL without credentials. No specific keys are
+required: define every bare specifier the generator imports, including `three`
+and any addons it uses. The host does not ship a local runtime, does not merge
+defaults and has no fallback. It validates and bounds the map, then installs it in the fresh
 opaque execution realm before importing the source. If a CDN module fails to
 load, the host returns an `import` error naming the failed specifier or URL.
 
@@ -548,9 +549,9 @@ from a separate origin:
   allowed, no images/forms/frames/workers, no `eval` and no WebAssembly.
 - Deny device and clipboard permissions with Permissions Policy.
 - Import-map URL policy enforced by the host: absolute HTTPS only, no
-  credentials, required `three/addons/` entry and bounded sizes. A consumer that
-  requires a trusted runtime uses strategy 1; the reference host uses strategy 2
-  and treats CDN modules as untrusted code inside the sandbox.
+  credentials, non-empty bounded entries and no hard-coded specifier names. A
+  consumer that requires a trusted runtime uses strategy 1; the reference host
+  uses strategy 2 and treats CDN modules as untrusted code inside the sandbox.
 - CDN modules can change over time and can exfiltrate source or values over
   HTTPS. Disclose the CDN origins in consent; the sandbox, storage denial and
   output validation remain the security boundary.

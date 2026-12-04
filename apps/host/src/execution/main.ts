@@ -3,6 +3,8 @@ import {
   type ErrorCode,
   type ValuePair,
 } from '@tenon/protocol';
+import type { Object3D } from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import {
   EXEC_PROTOCOL_VERSION,
   validateExecRun,
@@ -15,14 +17,6 @@ interface Object3DLike {
   isObject3D: true;
   isScene?: boolean;
   traverse(fn: (child: unknown) => void): void;
-}
-
-interface GLTFExporterLike {
-  parseAsync(input: unknown, options: Record<string, unknown>): Promise<unknown>;
-}
-
-interface GLTFExporterModule {
-  GLTFExporter: new () => GLTFExporterLike;
 }
 
 interface ExecutionBoot {
@@ -66,14 +60,6 @@ const PUBLIC_MESSAGES: Partial<Record<ErrorCode, string>> = {
 
 function publicMessage(code: ErrorCode): string {
   return PUBLIC_MESSAGES[code] ?? 'execution realm failed';
-}
-
-function importMessage(name: string, error: unknown): string {
-  const detail = error instanceof Error ? error.message : '';
-  const specifier =
-    /Failed to resolve module specifier ["']([^"']+)["']/.exec(detail)?.[1] ??
-    /Failed to fetch dynamically imported module:\s*(\S+)/.exec(detail)?.[1];
-  return `import failed: ${specifier ?? name}`;
 }
 
 function resolveImport(
@@ -173,21 +159,6 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
       throw new ExecutionError('source-hash', publicMessage('source-hash'));
     }
 
-    const runtimeStarted = performance.now();
-    let GLTFExporter: GLTFExporterModule['GLTFExporter'];
-    try {
-      const runtime = (await import(
-        'three/addons/exporters/GLTFExporter.js'
-      )) as GLTFExporterModule;
-      GLTFExporter = runtime.GLTFExporter;
-    } catch (error) {
-      throw new ExecutionError(
-        'import',
-        importMessage('three/addons/exporters/GLTFExporter.js', error),
-      );
-    }
-    timings.runtimeImportMs = performance.now() - runtimeStarted;
-
     const importStarted = performance.now();
     let module: Record<string, unknown>;
     try {
@@ -233,7 +204,7 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
     let glb: unknown;
     try {
       const exporter = new GLTFExporter();
-      glb = await exporter.parseAsync(output, {
+      glb = await exporter.parseAsync(output as Object3D, {
         binary: true,
         trs: true,
         onlyVisible: false,
