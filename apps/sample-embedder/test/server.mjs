@@ -12,7 +12,7 @@ const BASE_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   `frame-src ${HOST_ORIGIN}`,
-  "connect-src 'self' https:",
+  "connect-src 'self' https: blob:",
   "img-src 'self' data: blob:",
   "style-src 'self'",
   "base-uri 'none'",

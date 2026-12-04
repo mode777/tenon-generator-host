@@ -83,7 +83,7 @@ the local fallback.
   and origin constraints).
 - Execution CSP: allow `script-src 'self' blob: https: 'unsafe-inline'` so the
   dynamic inline import map, host execution module, generator blob and CDN
-  modules load; allow `connect-src https:` for generator fetch. The sandbox
+  modules load; allow `connect-src https: blob:` for generator fetch and texture reads. The sandbox
   stays `allow-scripts` without `allow-same-origin`; storage, DOM and output
   validation are unchanged. Decision: weakened execution CSP — the sandbox and
   output validator are the boundary; the task explicitly permits this tradeoff.
@@ -102,7 +102,7 @@ the local fallback.
 | Risk | Mitigation |
 |---|---|
 | CDN bytes are unverified and can change | Document the tradeoff; show CDN origins in consent; keep source hashing, output validation and the opaque sandbox. |
-| CDN modules can exfiltrate source/values over HTTPS | Document it; `connect-src https:` is deliberate; no fallback; host and embedder own consent. |
+| CDN modules can exfiltrate source/values over HTTPS | Document it; `connect-src https: blob:` is deliberate; no fallback; host and embedder own consent. |
 | Dynamic import map is blocked by CSP or inserted too late | Insert it in the classic bootstrap before the execution entry; e2e asserts `three` and addon resolution. |
 | CDN outage breaks generation | Return a stable `import` error naming the URL; no local fallback by design. |
 | Fixed execution entry filename defeats immutable caching | Serve `v1/execution-main.js` with `no-cache`; hashed shared chunks stay immutable. |

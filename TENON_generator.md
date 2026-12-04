@@ -545,7 +545,7 @@ from a separate origin:
 - `sandbox="allow-scripts"` without `allow-same-origin`, `allow-popups`,
   `allow-top-navigation`, `allow-forms`, `allow-modals` or `allow-downloads`.
 - A narrow CSP: HTTPS module scripts for the import-map origins, `blob:` for
-  the runner and generator, `connect-src https:` only if generator fetch is
+  the runner and generator, `connect-src https: blob:` only if generator fetch is
   allowed, no images/forms/frames/workers, no `eval` and no WebAssembly.
 - Deny device and clipboard permissions with Permissions Policy.
 - Import-map URL policy enforced by the host: absolute HTTPS only, no

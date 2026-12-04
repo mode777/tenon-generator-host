@@ -62,7 +62,8 @@ generator-owned import maps: a required `three/addons/` key and a fixed
 
 | Risk | Mitigation |
 |---|---|
-| A GLB URL is cross-origin | Accept same-origin or absolute HTTPS; the sample CSP allows `connect-src 'self' https:` and CDN/GitHub Pages send CORS. |
+| Embedded GLB textures are fetched as `blob:` URLs | Sample and execution CSPs allow `connect-src https: blob:`; a textured fixture covers the preview. |
+| A GLB URL is cross-origin | Accept same-origin or absolute HTTPS; the sample CSP allows `connect-src 'self' https: blob:` and CDN/GitHub Pages send CORS. |
 | Source URL is unavailable or hash changes | Fetch and verify `generator.sha256`; fail without creating a session. |
 | Other three versions break the bundled exporter | Execution covers 0.181.0; the host reports the derived revision and still rejects malformed versions. |
 | Form values violate the schema | Validate type, enum, min/max, step and colour before calling the host. |
@@ -77,7 +78,9 @@ generator-owned import maps: a required `three/addons/` key and a fixed
   `box-url.glb` run.
 - [x] AC4 `three@0.181.0` map works and reports revision `181` — validate:
   `box-0181.glb` run.
-- [x] AC5 Full build/test/typecheck and remote suites pass.
+- [x] AC5 An embedded-texture GLB previews without CSP/blob texture errors —
+  validate: `box-textured.glb` load and console error assertion.
+- [x] AC6 Full build/test/typecheck and remote suites pass.
 
 ## 7. Questions & Decisions
 
@@ -91,8 +94,12 @@ generator-owned import maps: a required `three/addons/` key and a fixed
 - Added GLB loading, extension parsing, source resolution and schema controls in
   `apps/sample-embedder/src/main.ts`.
 - Added the GLB fixture generator and three fixtures.
-- Added sample acceptance coverage for load, tweak, URL source and 0.181.0.
+- Added sample acceptance coverage for load, tweak, URL source, 0.181.0 and a
+  textured GLB.
+- Added `connect-src ... blob:` to the sample and execution CSPs so
+  GLTFLoader/GLTFExporter can read embedded textures.
 - Removed the host's fixed `three@0.180.0` check and `three/addons/` key
   requirement; documented D-19.
 - Verified with `npm test`, `npm run typecheck`, `npm run build`, and Chrome
-  `131.0.6778.264` execution, broker, SDK, sample and self-host e2e.
+  `131.0.6778.264` execution, broker, SDK, sample, self-host and live Pages
+  cross-origin GLB checks.

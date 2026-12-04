@@ -139,8 +139,10 @@ const binLength = view.getUint32(binStart, true);
 const binType = view.getUint32(binStart + 4, true);
 const binData = new Uint8Array(exported, binStart + 8, binLength);
 
-async function writeGlb(filePath, extensionPayload) {
-  const copy = structuredClone(gltf);
+async function writeGlb(filePath, extensionPayload, options = {}) {
+  const copy = structuredClone(options.json ?? gltf);
+  const bin = options.bin ?? binData;
+  copy.buffers[0].byteLength = bin.byteLength;
   copy.extensionsUsed = [...new Set([...(copy.extensionsUsed ?? []), 'TENON_generator'])];
   const rootNode = (copy.nodes ?? []).find((node) => node.mesh !== undefined);
   if (!rootNode) throw new Error('exported GLB has no mesh node');
@@ -155,7 +157,7 @@ async function writeGlb(filePath, extensionPayload) {
   padded.fill(0x20);
   padded.set(encoded);
 
-  const totalLength = 12 + 8 + padded.length + 8 + binData.length;
+  const totalLength = 12 + 8 + padded.length + 8 + bin.length;
   const out = new ArrayBuffer(totalLength);
   const outView = new DataView(out);
   outView.setUint32(0, 0x46546c67, true);
@@ -164,9 +166,9 @@ async function writeGlb(filePath, extensionPayload) {
   outView.setUint32(12, padded.length, true);
   outView.setUint32(16, 0x4e4f534a, true);
   new Uint8Array(out, 20, padded.length).set(padded);
-  outView.setUint32(20 + padded.length, binData.length, true);
+  outView.setUint32(20 + padded.length, bin.length, true);
   outView.setUint32(24 + padded.length, binType, true);
-  new Uint8Array(out, 28 + padded.length, binData.length).set(binData);
+  new Uint8Array(out, 28 + padded.length, bin.length).set(bin);
 
   await writeFile(filePath, new Uint8Array(out));
   console.log(`Wrote ${filePath} (${out.byteLength} bytes)`);
@@ -191,4 +193,35 @@ await writeGlb(path.join(publicRoot, 'box-0181.glb'), {
       'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/',
     },
   },
+});
+
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4z8DwHwyBNBAw/AcAR8oI+ItOQ4UAAAAASUVORK5CYII=',
+  'base64',
+);
+const texturedGltf = structuredClone(gltf);
+const texturedBin = new Uint8Array(binData.byteLength + png.byteLength);
+texturedBin.set(binData);
+texturedBin.set(png, binData.byteLength);
+texturedGltf.buffers[0].byteLength = texturedBin.byteLength;
+const bufferViewIndex = (texturedGltf.bufferViews ?? []).length;
+texturedGltf.bufferViews = [
+  ...(texturedGltf.bufferViews ?? []),
+  {
+    buffer: 0,
+    byteOffset: binData.byteLength,
+    byteLength: png.byteLength,
+  },
+];
+texturedGltf.images = [{ bufferView: bufferViewIndex, mimeType: 'image/png' }];
+texturedGltf.textures = [{ source: 0 }];
+const material = texturedGltf.materials?.[0];
+if (!material) throw new Error('exported GLB has no material');
+material.pbrMetallicRoughness = {
+  ...(material.pbrMetallicRoughness ?? {}),
+  baseColorTexture: { index: 0 },
+};
+await writeGlb(path.join(publicRoot, 'box-textured.glb'), payload, {
+  json: texturedGltf,
+  bin: texturedBin,
 });

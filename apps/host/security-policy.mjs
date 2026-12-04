@@ -27,8 +27,9 @@ export function executionCsp() {
     'img-src blob: data:',
     "style-src 'none'",
     // CDN module loading uses script-src. connect-src https: is the deliberate
-    // generator-fetch/exfiltration tradeoff documented in SPEC.md.
-    'connect-src https:',
+    // generator-fetch/exfiltration tradeoff documented in SPEC.md. blob: lets
+    // GLTFExporter/GLTFLoader process in-memory embedded textures.
+    'connect-src https: blob:',
     "frame-src 'none'",
     "worker-src 'none'",
     "base-uri 'none'",

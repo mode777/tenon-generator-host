@@ -23,7 +23,7 @@
 - GLB output only, validated before return (`SPEC.md` §8.5; D-06, D-12).
 - Warm broker session with a fresh nested realm per run (`SPEC.md` §6.2; D-07).
 - A deployment that claims response-header self-sandboxing requires a header-capable host on a dedicated origin (`SPEC.md` §10.1; D-10). The GitHub Pages deployment uses meta CSP plus the embedder iframe sandbox and documents its limitations (`SPEC.md` §10.5; D-17).
-- The execution realm installs a per-session import map with a classic bootstrap before any module resolution. Its CSP allows `script-src 'self' blob: https: 'unsafe-inline'` and `connect-src https:`; the opaque sandbox remains the boundary (`SPEC.md` §§7.3, 8.4; D-18).
+- The execution realm installs a per-session import map with a classic bootstrap before any module resolution. Its CSP allows `script-src 'self' blob: https: 'unsafe-inline'` and `connect-src https: blob:`; the opaque sandbox remains the boundary (`SPEC.md` §§7.3, 8.4; D-18).
 - Browser memory and CPU limits are best-effort; hard isolation requires operator-supplied process isolation (`SPEC.md` §7.6).
 - `TENON_generator` is optional and must not be in `extensionsRequired`; the baked mesh is the fallback (`TENON_generator.md` §Extension placement).
 
@@ -72,7 +72,7 @@
 | 2026-11-30 | D-16 v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | `KHR_materials_unlit` is emitted by `GLTFExporter` for `MeshBasicMaterial`; broader support needs a documented consumer requirement (`SPEC.md` §8.5; `packages/output-validator`) | Allow every exported extension (rejected); reject unlit (breaks the sample) | Proposed |
 | 2026-11-30 | D-17 GitHub Pages deployment profile: meta CSP plus embedder iframe sandbox, no dedicated-origin/header/allowlist claims | Pages cannot send `sandbox`/`frame-ancestors`/other headers and shares `*.github.io`; the deployment documents its actual constraints (`SPEC.md` §10.5; `.github/workflows/pages.yml`) | Claim header isolation on Pages (rejected); no Pages deployment (less useful) | Proposed |
 
-| 2026-12-04 | D-18 Execution CSP allows `script-src 'self' blob: https: 'unsafe-inline'` and `connect-src https:`; the opaque sandbox remains the boundary | The dynamic per-session import map needs inline authorization, and CDN modules need HTTPS; storage/DOM denial and output validation remain (`SPEC.md` §§7.3, 8.4; D-05) | Remove the execution CSP entirely; keep a static hash (impossible for per-session maps) | Proposed |
+| 2026-12-04 | D-18 Execution CSP allows `script-src 'self' blob: https: 'unsafe-inline'` and `connect-src https: blob:`; the opaque sandbox remains the boundary | The dynamic per-session import map needs inline authorization, CDN modules need HTTPS, and blob reads support embedded textures; storage/DOM denial and output validation remain (`SPEC.md` §§7.3, 8.4; D-05) | Remove the execution CSP entirely; keep a static hash (impossible for per-session maps) | Proposed |
 | 2026-12-04 | D-19 The generator import map selects the three runtime version; the host accepts any well-formed `three` `0.x.y` version and derives/reports its revision | The map and generator are authoritative; the bundled exporter is compatible with tested 0.180/0.181 runtimes and `ready.runtimes` is a reference profile (`SPEC.md` §§8.2, 9.2; D-05) | Pin to 0.180.0 only; rejected because the generator owns the map | Proposed |
 
 D-01 was amended on 2026-12-03: server-side/headless execution is a deployment

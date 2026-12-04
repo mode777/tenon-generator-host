@@ -267,7 +267,7 @@ default-src 'none';
 script-src 'self' blob: https: 'unsafe-inline';
 img-src blob: data:;
 style-src 'none';
-connect-src https:;
+connect-src https: blob:;
 frame-src 'none';
 worker-src 'none';
 base-uri 'none';
@@ -283,8 +283,9 @@ sandbox allow-scripts;
   inline import map, which is built from the descriptor at run time; v1 uses
   `'unsafe-inline'` for that map because static hosting cannot issue a per-run
   nonce. The map is inserted before the first module resolution.
-- The execution realm MAY fetch HTTPS URLs (`connect-src https:`) because CDN
+- The execution realm MAY fetch HTTPS URLs (`connect-src https: blob:`) because CDN
   modules are executable code and can already exfiltrate over module requests.
+  It also allows `blob:` so GLTFExporter can read in-memory embedded textures.
   This is a deliberate, documented tradeoff (D-18); the opaque sandbox, storage
   denial and output validation remain the security boundary.
 - The host MUST NOT fetch generator source or CDN modules in v1. CDN requests
@@ -758,7 +759,7 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Execution realm:
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: https: 'unsafe-inline'; img-src blob: data:; style-src 'none'; connect-src https:; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: https: 'unsafe-inline'; img-src blob: data:; style-src 'none'; connect-src https: blob:; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 ```
@@ -766,9 +767,9 @@ X-Content-Type-Options: nosniff
 - `frame-ancestors *` for a public host; an allowlist for a beta.
 - The execution-realm CSP is deliberately wider than the host CSP:
   `script-src` allows HTTPS CDN modules, `blob:` for the generator source and
-  `'unsafe-inline'` for the per-session import map. `connect-src https:` allows
-  generator fetches. The opaque sandbox, storage denial and output validation
-  remain the boundary; see §7.3 and D-18.
+  `'unsafe-inline'` for the per-session import map. `connect-src https: blob:`
+  allows generator fetches and in-memory texture reads. The opaque sandbox,
+  storage denial and output validation remain the boundary; see §7.3 and D-18.
 - `sandbox` and `frame-ancestors` are header-only; they are ignored in
   `<meta>`.
 - The execution entry and its shared chunks SHOULD send

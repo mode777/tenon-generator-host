@@ -16,7 +16,7 @@ It is a runtime, not an editor. It does not read or write workspaces, does not o
 
 CDN modules are unverified and can change over time. They run in the same
 opaque sandbox as the generator and can exfiltrate source or values over HTTPS;
-`connect-src https:` is a deliberate tradeoff. The sandbox still blocks storage,
+`connect-src https: blob:` is a deliberate tradeoff. The sandbox still blocks storage,
 the parent DOM, HTTP, workers, frames and forms, and every returned GLB is
 validated. Show the CDN origins in consent and do not send secrets to an
 untrusted generator (`SPEC.md` §§7.3, 8.4, 17).

@@ -132,11 +132,13 @@ try {
   const page = await context.newPage();
   const errors = [];
   const consoleMessages = [];
+  const consoleErrors = [];
   const requests = [];
   const popups = [];
   const downloads = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
     if (consoleMessages.length < 80) consoleMessages.push(message.text());
   });
   page.on('request', (request) => requests.push(request.url()));
@@ -257,6 +259,22 @@ try {
   const v0181Result = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
   check(v0181Result?.glbBytes > 0, 'UI three 0.181: no GLB');
   check(v0181Result?.runtimeRevision === '181', 'UI three 0.181: wrong runtime revision');
+
+  const textured = await page.evaluate(() =>
+    window.__SAMPLE__.loadGlb('generators/box-textured.glb'),
+  );
+  check(textured.entry === 'entry', 'UI textured GLB: wrong generator entry');
+  const texturedPreview = await page.evaluate(() => window.__SAMPLE__.previewTriangles);
+  check(texturedPreview === 12, 'UI textured GLB: baked preview did not load');
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const texturedResult = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(texturedResult?.glbBytes > 0, 'UI textured GLB: no rebuilt GLB');
 
   const series10 = await page.evaluate(async () => {
     const results = [];
@@ -399,6 +417,16 @@ try {
   );
   await blockedPage.close();
 
+  const textureErrors = consoleErrors.filter(
+    (text) =>
+      text.includes("Couldn't load texture") ||
+      text.includes('Fetch API cannot load blob:') ||
+      text.includes("Connecting to 'blob:"),
+  );
+  check(
+    textureErrors.length === 0,
+    `texture CSP errors: ${textureErrors.join(' | ')}`,
+  );
   check(errors.length === 0, `page errors: ${errors.join('; ')}`);
 
   const data = {
@@ -408,6 +436,8 @@ try {
     urlSourceResult,
     v0181Session,
     v0181Result,
+    texturedPreview,
+    texturedResult,
     series10: series10.length,
     series20: series20.length,
     malicious,

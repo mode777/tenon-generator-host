@@ -59,15 +59,15 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Execution realm (`/v1/execution.html`):
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: https: 'unsafe-inline'; img-src blob: data:; style-src 'none'; connect-src https:; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: https: 'unsafe-inline'; img-src blob: data:; style-src 'none'; connect-src https: blob:; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 ```
 
-The execution realm deliberately allows HTTPS scripts and `connect-src https:`
-so CDN modules and optional generator fetches work. `'unsafe-inline'` authorizes
-the per-session import map; the map must be installed before the first module
-resolution. The opaque sandbox (`sandbox allow-scripts`, no
+The execution realm deliberately allows HTTPS scripts and `connect-src https:
+blob:` so CDN modules, optional generator fetches and in-memory embedded
+textures work. `'unsafe-inline'` authorizes the per-session import map; the map
+must be installed before the first module resolution. The opaque sandbox (`sandbox allow-scripts`, no
 `allow-same-origin`) remains the storage/DOM boundary. CDN modules are
 unverified and can change or exfiltrate data over HTTPS; see `SPEC.md` §7.3 and
 D-18.

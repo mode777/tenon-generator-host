@@ -76,7 +76,7 @@ try {
     executionCsp.includes("script-src 'self' blob: https: 'unsafe-inline'"),
     'missing execution CSP',
   );
-  check(executionCsp.includes('connect-src https:'), 'missing execution connect CSP');
+  check(executionCsp.includes('connect-src https: blob:'), 'missing execution connect CSP');
   check(!executionCsp.includes('sha256-'), 'stale execution import-map hash');
   const executionMain = await fetch(
     `http://127.0.0.1:${port}${base}v1/execution-main.js`,

@@ -26,7 +26,7 @@
 
 - `ISO-CDN-TRADEOFF` — Discloses unverified CDN modules.
   Rationale: CDN modules are not covered by the source hash and can change or exfiltrate data over HTTPS (`SPEC.md` §§7.3, 8.4; D-18).
-  The host, SDK and documentation shall state that CDN modules are unverified, that `connect-src https:` is deliberate, and that the opaque sandbox, storage denial and output validation remain the boundary; consent should show the CDN origins and warn against secrets.
+  The host, SDK and documentation shall state that CDN modules are unverified, that `connect-src https: blob:` is deliberate (blob is for in-memory textures), and that the opaque sandbox, storage denial and output validation remain the boundary; consent should show the CDN origins and warn against secrets.
   Fit: Documentation, README and consent metadata disclose the tradeoff and do not describe a source hash as trust (`SPEC.md` §§7.5, 8.4, 14.14).
 
 - `ISO-HASH-INTEGRITY` — Treats SHA-256 as integrity, not trust.

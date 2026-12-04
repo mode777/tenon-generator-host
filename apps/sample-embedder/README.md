@@ -27,6 +27,8 @@ http://localhost:4181/?glb=generators/box.glb
 - `public/generators/box-url.glb` — source fetched from `box.js`, then hashed.
 - `public/generators/box-0181.glb` — inline source with a
   `three@0.181.0` import map.
+- `public/generators/box-textured.glb` — baked asset with an embedded PNG
+  texture; exercises `connect-src blob:` in the preview.
 
 Regenerate them with:
 

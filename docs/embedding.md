@@ -88,7 +88,7 @@ Allow the host origin in `frame-src`:
 Content-Security-Policy: frame-src https://generator.example;
 ```
 
-The SDK sets `sandbox="allow-scripts"` on the iframe and never adds `allow-same-origin`. The host also self-sandboxes with its own CSP response header. The execution realm's CSP allows HTTPS CDN modules and `connect-src https:` by design; the sandbox remains the boundary.
+The SDK sets `sandbox="allow-scripts"` on the iframe and never adds `allow-same-origin`. The host also self-sandboxes with its own CSP response header. The execution realm's CSP allows HTTPS CDN modules and `connect-src https: blob:` by design; the sandbox remains the boundary.
 
 ## Lifecycle
 
