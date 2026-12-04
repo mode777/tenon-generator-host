@@ -43,9 +43,10 @@ npm run dev -w @tenon/sample-embedder
 
 The sample accepts a GLB URL (default `generators/box.glb`), reads the
 `TENON_generator` extension from the asset, verifies the embedded or fetched
-generator source, builds controls from `parameters.schema`, and rebuilds through
-`@tenon/sdk`. It displays consent metadata including the CDN origins and renders
-the returned GLB. The fixtures cover inline source, a source URL and a
+generator source, builds controls from `parameters.schema`, applies
+`parameters.presets` to dependent controls, and rebuilds through `@tenon/sdk`.
+It displays consent metadata including the CDN origins and renders the returned
+GLB. The fixtures cover inline source, a source URL and a
 `three@0.181.0` import map; `npm run fixture -w @tenon/sample-embedder`
 regenerates them. The sample is a test/acceptance surface, not the embedder
 product.

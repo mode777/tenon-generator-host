@@ -335,6 +335,51 @@ try {
   check(series20.length === 20, 'series20: wrong count');
   check(series20.every((result) => result?.glbBytes > 0), 'series20: a run failed');
 
+  const colorway = await page.evaluate(() =>
+    window.__SAMPLE__.loadGlb('generators/box-colorway.glb'),
+  );
+  check(colorway.entry === 'entry', 'colorway: wrong generator entry');
+  const colorwayState = await page.evaluate(() => ({
+    parameters: window.__SAMPLE__.parameterSchema.map((descriptor) => descriptor.key),
+    presets: Object.keys(window.__SAMPLE__.parameterPresets),
+  }));
+  check(colorwayState.parameters.includes('colorway'), 'colorway: missing selector');
+  check(colorwayState.parameters.includes('body'), 'colorway: missing body control');
+  check(colorwayState.presets.includes('red'), 'colorway: missing red preset');
+  check(colorwayState.presets.includes('blue'), 'colorway: missing blue preset');
+
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const colorwayRed = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+
+  await page.evaluate(() => {
+    const select = document.querySelector('[name="colorway"]');
+    select.value = 'blue';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const colorwayBody = await page.evaluate(
+    () => document.querySelector('[name="body"]').value,
+  );
+  check(colorwayBody === '#0000ff', `colorway: preset did not update body (${colorwayBody})`);
+
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const colorwayBlue = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(
+    colorwayBlue.outputSha256 !== colorwayRed.outputSha256,
+    'colorway: preset change did not change the output',
+  );
+
   const storageBefore = await page.evaluate(() => ({
     local: localStorage.length,
     session: sessionStorage.length,
@@ -474,6 +519,9 @@ try {
     texturedResult,
     series10: series10.length,
     series20: series20.length,
+    colorwayBody,
+    colorwayRed,
+    colorwayBlue,
     malicious,
     scene,
     shader,

@@ -29,10 +29,14 @@ generator-owned import maps: a required `three/addons/` key and a fixed
 
 - `SAMPLE-GLB` — Loads and rebuilds a TENON GLB: The sample shall accept a GLB
   URL, extract `TENON_generator` from a node, verify the source SHA-256, use the
-  extension import map/runtime, render controls from `parameters.schema`, and
-  rebuild through the SDK.
+  extension import map/runtime, render controls from `parameters.schema`, apply
+  matching `parameters.presets` to dependent controls, and rebuild through the
+  SDK.
   Fit: The acceptance suite loads `box.glb`, tweaks a parameter and gets a new
-  output hash; it loads `box-url.glb` and `box-0181.glb` successfully.
+  output hash; it applies a colourway preset and gets a different output; it
+  loads `box-url.glb`, `box-0181.glb` and `box-textured.glb` successfully. The
+  real Polyfork stacker was also checked: selecting `slate-depot` updates the
+  body/cover controls and changes the output hash.
 
 ### Changed
 
@@ -82,7 +86,10 @@ generator-owned import maps: a required `three/addons/` key and a fixed
   a generator returning a `DataTexture` exports `textures: 1` / `images: 1` —
   validate: `box-textured.glb` load, console error assertion and textured
   generator acceptance case.
-- [x] AC6 Full build/test/typecheck and remote suites pass.
+- [x] AC6 A select whose value matches `parameters.presets` updates the
+  dependent controls and changes the rebuilt output — validate:
+  `box-colorway.glb` red→blue test and the real Polyfork stacker.
+- [x] AC7 Full build/test/typecheck and remote suites pass.
 
 ## 7. Questions & Decisions
 
@@ -96,10 +103,13 @@ generator-owned import maps: a required `three/addons/` key and a fixed
 - Added GLB loading, extension parsing, source resolution and schema controls in
   `apps/sample-embedder/src/main.ts`.
 - Added the GLB fixture generator and three fixtures.
-- Added sample acceptance coverage for load, tweak, URL source, 0.181.0 and a
-  textured GLB.
+- Added sample acceptance coverage for load, tweak, URL source, 0.181.0, a
+  textured GLB and a colourway preset.
 - Added `connect-src ... blob:` to the sample and execution CSPs so
   GLTFLoader/GLTFExporter can read embedded textures.
+- Applied `parameters.presets` on preset selector changes; the real Polyfork
+  stacker now updates its body/cover colours and output hash when `colorway`
+  changes from `fleet-blue` to `slate-depot`.
 - Removed the host's fixed `three@0.180.0` check and `three/addons/` key
   requirement; documented D-19.
 - Verified with `npm test`, `npm run typecheck`, `npm run build`, and Chrome

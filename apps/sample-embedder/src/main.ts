@@ -45,6 +45,7 @@ interface TenonGeneratorPayload {
   parameters?: {
     schema?: ParameterDescriptor[];
     values?: Record<string, Scalar>;
+    presets?: Record<string, Record<string, Scalar>>;
   };
   provenance?: {
     assetId?: string;
@@ -97,6 +98,7 @@ let lastTriangles = 0;
 let session: Awaited<ReturnType<TenonHostClient['createSession']>> | null = null;
 let payload: TenonGeneratorPayload | null = null;
 let parameterSchema: ParameterDescriptor[] = [];
+let parameterPresets: Record<string, Record<string, Scalar>> = {};
 let initialParameterValues = new Map<string, Scalar>();
 let glbUrl: URL | null = null;
 let runButton: HTMLButtonElement | null = null;
@@ -242,6 +244,26 @@ function parsePayload(input: unknown): TenonGeneratorPayload {
     normalizedValues[key] = value;
   }
 
+  let presets: Record<string, Record<string, Scalar>> | undefined;
+  if (parameters.presets !== undefined) {
+    const presetRecord = requireRecord(parameters.presets, 'TENON_generator.parameters.presets');
+    presets = {};
+    for (const [name, preset] of Object.entries(presetRecord)) {
+      const presetValues = requireRecord(
+        preset,
+        `TENON_generator.parameters.presets["${name}"]`,
+      );
+      const normalized: Record<string, Scalar> = {};
+      for (const [key, value] of Object.entries(presetValues)) {
+        if (!isScalar(value)) {
+          throw new Error(`parameters.presets["${name}"]["${key}"] is not a scalar`);
+        }
+        normalized[key] = value;
+      }
+      presets[name] = normalized;
+    }
+  }
+
   let license: TenonGeneratorPayload['generator']['license'];
   if (isRecord(generator.license)) {
     license = { name: requireString(generator.license.name, 'generator.license.name') };
@@ -276,7 +298,11 @@ function parsePayload(input: unknown): TenonGeneratorPayload {
       imports,
       ...(license === undefined ? {} : { license }),
     },
-    parameters: { schema, values: normalizedValues },
+    parameters: {
+      schema,
+      values: normalizedValues,
+      ...(presets === undefined ? {} : { presets }),
+    },
     ...(provenance === undefined ? {} : { provenance }),
   };
   return parsed;
@@ -437,6 +463,10 @@ function addControl(container: HTMLElement, descriptor: ParameterDescriptor, val
       option.selected = value !== undefined && formatValue(value) === option.value;
       select.append(option);
     }
+    select.addEventListener('change', () => {
+      const preset = parameterPresets[select.value];
+      if (preset) applyPreset(preset);
+    });
     input = select;
   } else if (
     (descriptor.type === 'number' || descriptor.type === 'integer') &&
@@ -483,6 +513,29 @@ function addControl(container: HTMLElement, descriptor: ParameterDescriptor, val
   if (descriptor.description !== undefined) input.title = descriptor.description;
   if (!label.contains(input)) label.append(input);
   container.append(label);
+}
+
+function applyPreset(preset: Record<string, Scalar>): void {
+  for (const [key, value] of Object.entries(preset)) {
+    const descriptor = parameterSchema.find((candidate) => candidate.key === key);
+    if (!descriptor) continue;
+    validateParameter(descriptor, value);
+    const input = form.elements.namedItem(key) as
+      | HTMLInputElement
+      | HTMLSelectElement
+      | null;
+    if (!input) continue;
+    if (
+      descriptor.type === 'boolean' &&
+      input instanceof HTMLInputElement &&
+      input.type === 'checkbox'
+    ) {
+      input.checked = value === true;
+    } else {
+      input.value = formatValue(value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
 }
 
 function renderParameters(
@@ -609,6 +662,7 @@ async function loadGlb(input: string): Promise<Record<string, unknown>> {
   payload = parsed;
   glbUrl = url;
   parameterSchema = parsed.parameters?.schema ?? [];
+  parameterPresets = parsed.parameters?.presets ?? {};
   initialParameterValues = initialValues(
     parameterSchema,
     parsed.parameters?.values ?? {},
@@ -741,6 +795,9 @@ glbForm?.addEventListener('submit', (event) => {
   },
   get parameterValues() {
     return Object.fromEntries(initialParameterValues);
+  },
+  get parameterPresets() {
+    return parameterPresets;
   },
   get glbUrl() {
     return glbUrl?.href ?? null;

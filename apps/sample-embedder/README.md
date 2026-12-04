@@ -12,6 +12,9 @@ consent display; the host runs the generator.
 - Passes `generator.imports` and `generator.runtime` to `createSession`.
 - Builds controls from `parameters.schema`, initialised from
   `parameters.values` and descriptor defaults.
+- When a select value matches a `parameters.presets` entry, applies that preset
+  to the dependent controls (for example a `colorway` selector updating the
+  colour fields).
 - Runs through `@tenon/sdk`, previews the result and reports consent metadata,
   including the CDN origins from the import map.
 

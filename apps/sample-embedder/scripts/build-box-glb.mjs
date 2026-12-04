@@ -225,3 +225,60 @@ await writeGlb(path.join(publicRoot, 'box-textured.glb'), payload, {
   json: texturedGltf,
   bin: texturedBin,
 });
+
+const colorwaySource = `
+import * as THREE from 'three';
+
+const presets = {
+  red: { body: '#ff0000' },
+  blue: { body: '#0000ff' },
+};
+
+export function entry(values) {
+  const color = values.body ?? presets[values.colorway]?.body ?? '#00ff00';
+  return new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color })
+  );
+}
+`;
+const colorwaySha256 = createHash('sha256').update(colorwaySource, 'utf8').digest('hex');
+const colorwayPayload = {
+  version: 1,
+  generator: {
+    ...payload.generator,
+    source: colorwaySource,
+    sha256: colorwaySha256,
+  },
+  parameters: {
+    schema: [
+      {
+        key: 'colorway',
+        type: 'string',
+        default: 'red',
+        title: 'Colorway',
+        enum: ['red', 'blue'],
+        control: 'select',
+      },
+      {
+        key: 'body',
+        type: 'string',
+        default: '#ff0000',
+        title: 'Body color',
+        format: 'color',
+        control: 'color',
+      },
+    ],
+    values: { colorway: 'red', body: '#ff0000' },
+    presets: {
+      red: { colorway: 'red', body: '#ff0000' },
+      blue: { colorway: 'blue', body: '#0000ff' },
+    },
+  },
+  provenance: { assetId: 'colorway-box', title: 'Colorway box' },
+};
+const colorwayGltf = structuredClone(gltf);
+colorwayGltf.materials[0].pbrMetallicRoughness.baseColorFactor = [1, 0, 0, 1];
+await writeGlb(path.join(publicRoot, 'box-colorway.glb'), colorwayPayload, {
+  json: colorwayGltf,
+});

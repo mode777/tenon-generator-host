@@ -891,7 +891,8 @@ headers and a dedicated origin. The GitHub Pages profile is implemented by
    creates a session, runs the synthetic box generator, receives a valid GLB,
    and previews it. It can also load a GLB URL with a `TENON_generator`
    extension, verify the embedded/fetched source, build controls from its
-   parameter schema and rebuild it.
+   parameter schema, apply `parameters.presets` when a preset selector changes
+   and rebuild it.
 2. The same session runs at least 10 different value sets without reloading the
    host; each run uses a fresh execution realm.
 3. A source hash mismatch is rejected before execution.
