@@ -95,6 +95,27 @@ export function entry() {
 }
 `;
 
+
+const TEXTURED_SOURCE = `
+import * as THREE from 'three';
+
+export function entry() {
+  const data = new Uint8Array([
+    255, 0, 0, 255,
+    0, 255, 0, 255,
+    0, 0, 255, 255,
+    255, 255, 0, 255,
+  ]);
+  const texture = new THREE.DataTexture(data, 2, 2, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ map: texture })
+  );
+}
+`;
+
 const CONVEX_SOURCE = `
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
@@ -367,6 +388,19 @@ try {
   check(convex?.ok === true, `convex: run failed: ${JSON.stringify(convex)}`);
   check(Number(convex?.stats?.triangles) > 0, 'convex: no triangles');
 
+  const texturedGenerator = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    TEXTURED_SOURCE,
+  );
+  check(
+    texturedGenerator?.ok === true,
+    `textured generator: run failed: ${JSON.stringify(texturedGenerator)}`,
+  );
+  check(
+    Number(texturedGenerator?.stats?.textures) > 0,
+    'textured generator: output has no texture',
+  );
+
   check(
     !requests.some((url) => url.includes('/runtimes/')),
     `a local runtime was requested: ${requests.filter((url) => url.includes('/runtimes/')).join(', ')}`,
@@ -445,6 +479,7 @@ try {
     shader,
     oversized,
     convex,
+    texturedGenerator,
     requests: requests.filter(
       (url) => url.includes('cdn.jsdelivr.net') || url.includes('/runtimes/'),
     ),

@@ -78,8 +78,10 @@ generator-owned import maps: a required `three/addons/` key and a fixed
   `box-url.glb` run.
 - [x] AC4 `three@0.181.0` map works and reports revision `181` — validate:
   `box-0181.glb` run.
-- [x] AC5 An embedded-texture GLB previews without CSP/blob texture errors —
-  validate: `box-textured.glb` load and console error assertion.
+- [x] AC5 An embedded-texture GLB previews without CSP/blob texture errors, and
+  a generator returning a `DataTexture` exports `textures: 1` / `images: 1` —
+  validate: `box-textured.glb` load, console error assertion and textured
+  generator acceptance case.
 - [x] AC6 Full build/test/typecheck and remote suites pass.
 
 ## 7. Questions & Decisions
