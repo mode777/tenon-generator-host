@@ -858,6 +858,9 @@ headers and a dedicated origin. The GitHub Pages profile is implemented by
   modules are unverified and can change or exfiltrate data.
 - The plugin fetches/verifies source as today (D-17) and sends text/hash plus
   the generator import map to the host.
+- The plugin applies `parameters.presets` to the dependent controls when a
+  preset selector changes before sending values; sending stale explicit colour
+  values can override a `colorway` preset.
 - The plugin validates output again before preview or apply; previews remain
   transient and application is an explicit consumer action (D-19, D-34).
 - Sessions are scoped to the open generator panel; dispose on close/file

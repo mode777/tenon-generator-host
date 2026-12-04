@@ -29,6 +29,15 @@
   The extension shall declare `abi.input.kind: parameter-object` and `abi.output.kind: object3d` for format version 1, and a consumer shall not rebuild when `format`, `formatVersion` or either kind is unknown.
   Fit: A valid payload rebuilds; an unknown format or kind keeps the baked mesh and reports the problem.
 
+- `EXT-PRESETS` — Applies partial presets before execution.
+  Rationale: Presets are UI conveniences; stale explicit values can override a
+  selector such as `colorway` and make it appear unused (`TENON_generator.md` §Parameters).
+  A consumer that presents preset selectors should apply the matching
+  `parameters.presets` values to the dependent controls before calling the
+  generator; keys absent from a preset keep their current values.
+  Fit: Selecting `slate-depot` updates the dependent colour controls and changes
+  the rebuilt output hash; selecting `fleet-blue` restores its colours.
+
 - `EXT-SECURITY` — Treats executable source as untrusted.
   Rationale: Opening or rendering a GLB must not execute embedded source (`TENON_generator.md` §Security).
   The consumer shall require explicit user action before execution, verify SHA-256, validate values, use the isolated profile for untrusted or unauthenticated source and keep the baked subtree on any failure.

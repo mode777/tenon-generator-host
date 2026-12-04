@@ -195,6 +195,12 @@ generator-specific preset precedence. The writer is responsible for exporting
 `values` that reproduce the baked output. A preset value map is partial: keys it
 does not mention keep their current values.
 
+If a select value names a preset (for example a `colorway` value matching a
+`parameters.presets` key), a consumer SHOULD apply that preset's values to the
+dependent controls before calling the generator. Sending both the selector and
+stale explicit values can override the preset and make the selector appear to
+have no effect.
+
 ### Parameter descriptors
 
 Each entry in `parameters.schema` is an object:

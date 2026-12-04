@@ -68,6 +68,15 @@ accepts any well-formed `three` `0.x.y` version and echoes the declared
 version/revision; `ready.runtimes` is the reference profile, not an exclusive
 allowlist.
 
+## Presets
+
+`parameters.presets` is a partial map of values. If the user selects a value
+that names a preset, for example a `colorway` selector, apply the preset to the
+dependent controls before calling `run`. Sending the selector value together
+with stale explicit colour values can override the preset and make the selector
+appear to do nothing. The sample embedder demonstrates this behaviour with its
+`box-colorway.glb` fixture.
+
 ## Consent
 
 Show the host origin, source hash, runtime, licence, provenance and the CDN
