@@ -34,7 +34,7 @@ Purpose: trusted static application that brokers sessions and isolates generator
 - `apps/host/src/host/main.ts` owns the handshake, session manager, source/runtime/import-map verification, idle timers and disposed/expired tombstones; `execution-supervisor.ts` owns the fresh realm, timeout and cancel path.
 - The host advertises a runtime profile without importing runtime constants from a package; the host CSP `connect-src 'none'` and opaque origin keep the host document itself offline.
 - A clamped `runTimeoutMs` query override is available for fast timeout tests; the effective limits, including import-map bounds, are always reported in `ready`.
-- The execution build externalizes `three` and `three/addons/*`; the generator and `GLTFExporter` share the CDN runtime selected by the import map (`apps/host/vite.config.ts`).
+- The execution build externalizes only bare `three` and bundles the host `GLTFExporter`; the generator and exporter share the CDN runtime selected by the import map. No specific map keys are required (`apps/host/vite.config.ts`).
 - Basic ABI/material checks run in the execution realm; the output validator (`@tenon/output-validator`) then enforces GLB/JSON/content limits, the core-plus-`KHR_materials_unlit` allowlist and computes stats (`packages/output-validator`; D-16).
 - The host must remain stateless: in-memory state and HTTP cache only, no cookies, storage or analytics in the execution path (`SPEC.md` §§7.2, 10.4).
 - A public any-generator host is a code-execution endpoint; beta deployment should use an embedder allowlist or registry (`SPEC.md` §7.6; D-13).
