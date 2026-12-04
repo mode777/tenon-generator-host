@@ -150,6 +150,22 @@ try {
   await page.waitForFunction(() => window.__SAMPLE_READY__ === true, undefined, {
     timeout: 30_000,
   });
+  const loaded = await page.evaluate(() => ({
+    glbUrl: window.__SAMPLE__.glbUrl,
+    entry: window.__SAMPLE__.generator?.entry,
+    parameters: window.__SAMPLE__.parameterSchema.map((descriptor) => descriptor.key),
+    values: window.__SAMPLE__.parameterValues,
+  }));
+  check(
+    typeof loaded.glbUrl === 'string' && loaded.glbUrl.endsWith('generators/box.glb'),
+    `UI load: wrong GLB URL ${String(loaded.glbUrl)}`,
+  );
+  check(loaded.entry === 'entry', 'UI load: wrong generator entry');
+  for (const key of ['width', 'height', 'depth', 'color']) {
+    check(loaded.parameters.includes(key), `UI load: missing parameter ${key}`);
+  }
+  check(loaded.values.width === 1 && loaded.values.depth === 3, 'UI load: wrong initial values');
+
   await page.click('#run');
   await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
     timeout: 30_000,
@@ -158,6 +174,89 @@ try {
   check(first?.glbBytes > 0, 'UI run: no GLB');
   check(first?.stats?.triangles === 12, 'UI run: wrong triangle count');
   check(first?.previewTriangles === 12, 'UI run: preview did not load the model');
+
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+    const input = document.querySelector('[name="width"]');
+    input.value = '2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const tweaked = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(tweaked?.glbBytes > 0, 'UI tweak: no GLB');
+  check(tweaked?.stats?.triangles === 12, 'UI tweak: wrong triangle count');
+  check(
+    tweaked.outputSha256 !== first.outputSha256,
+    'UI tweak: output hash did not change',
+  );
+
+  const absoluteGlbUrl = await page.evaluate(
+    () => new URL('generators/box.glb', location.href).href,
+  );
+  const reloaded = await page.evaluate(
+    (url) => window.__SAMPLE__.loadGlb(url),
+    absoluteGlbUrl,
+  );
+  check(
+    Array.isArray(reloaded.parameters) && reloaded.parameters.includes('width'),
+    'UI reload: parameters missing after absolute GLB URL load',
+  );
+
+  const loadsBeforeForm = await page.evaluate(
+    () => window.__SAMPLE_GLB_LOAD_COUNT__,
+  );
+  await page.fill('#glb-url', 'generators/box.glb');
+  await page.click('#load-glb');
+  await page.waitForFunction(
+    (before) =>
+      window.__SAMPLE_GLB_LOAD_COUNT__ > before && window.__SAMPLE_READY__ === true,
+    loadsBeforeForm,
+    { timeout: 30_000 },
+  );
+  const formLoaded = await page.evaluate(() => ({
+    entry: window.__SAMPLE__.generator?.entry,
+    parameters: window.__SAMPLE__.parameterSchema.map((descriptor) => descriptor.key),
+  }));
+  check(formLoaded.entry === 'entry', 'UI form load: wrong generator entry');
+  check(
+    formLoaded.parameters.includes('height'),
+    'UI form load: parameters missing after form load',
+  );
+
+  const urlSourceLoaded = await page.evaluate(() =>
+    window.__SAMPLE__.loadGlb('generators/box-url.glb'),
+  );
+  check(urlSourceLoaded.entry === 'entry', 'UI URL source: wrong generator entry');
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const urlSourceResult = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(urlSourceResult?.glbBytes > 0, 'UI URL source: no GLB');
+  check(urlSourceResult?.stats?.triangles === 12, 'UI URL source: wrong triangle count');
+
+  const v0181 = await page.evaluate(() =>
+    window.__SAMPLE__.loadGlb('generators/box-0181.glb'),
+  );
+  check(v0181.entry === 'entry', 'UI three 0.181: wrong generator entry');
+  const v0181Session = await page.evaluate(() => window.__SAMPLE__.session?.runtime);
+  check(v0181Session?.version === '0.181.0', 'UI three 0.181: session version not echoed');
+  await page.evaluate(() => {
+    window.__SAMPLE_LAST_RESULT__ = undefined;
+  });
+  await page.click('#run');
+  await page.waitForFunction(() => window.__SAMPLE_LAST_RESULT__ !== undefined, undefined, {
+    timeout: 30_000,
+  });
+  const v0181Result = await page.evaluate(() => window.__SAMPLE_LAST_RESULT__);
+  check(v0181Result?.glbBytes > 0, 'UI three 0.181: no GLB');
+  check(v0181Result?.runtimeRevision === '181', 'UI three 0.181: wrong runtime revision');
 
   const series10 = await page.evaluate(async () => {
     const results = [];
@@ -304,6 +403,11 @@ try {
 
   const data = {
     ui: first,
+    loaded,
+    tweaked,
+    urlSourceResult,
+    v0181Session,
+    v0181Result,
     series10: series10.length,
     series20: series20.length,
     malicious,

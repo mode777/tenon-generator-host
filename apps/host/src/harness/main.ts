@@ -12,6 +12,10 @@ const THREE_ONLY_IMPORTS: Record<string, string> = {
   three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
 };
 
+const THREE_0181_IMPORTS: Record<string, string> = {
+  three: 'https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js',
+};
+
 function setStatus(text: string): void {
   if (status) status.textContent = text;
 }
@@ -214,6 +218,9 @@ async function main(): Promise<void> {
 
   setStatus('no addons mapping');
   results.noAddons = await runRealm(BOX_SOURCE, 'entry', VALUES, 5_000, THREE_ONLY_IMPORTS);
+
+  setStatus('three 0.181 mapping');
+  results.three0181 = await runRealm(BOX_SOURCE, 'entry', VALUES, 5_000, THREE_0181_IMPORTS);
 
   setStatus('convex geometry from CDN');
   results.convex = await runRealm(CONVEX_SOURCE, 'entry', []);

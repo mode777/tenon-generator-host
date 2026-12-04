@@ -16,6 +16,7 @@ import {
   type ReadyMessage,
   type ResultMessage,
   type RunMessage,
+  type RuntimeProfile,
   type SessionExpiredMessage,
   type SessionReadyMessage,
 } from '@tenon/protocol';
@@ -33,6 +34,11 @@ const THREE_RUNTIME = Object.freeze({
   abi: 'tenon-generator-v1',
 } as const);
 
+function sessionRuntime(version: string): RuntimeProfile {
+  const revision = /^0\.(\d+)\.\d+$/.exec(version)?.[1] ?? THREE_RUNTIME.revision;
+  return { name: 'three', version, revision, abi: THREE_RUNTIME.abi };
+}
+
 interface ActiveRun {
   runId: string;
   execution: RunningExecution;
@@ -42,6 +48,7 @@ interface Session {
   id: string;
   generator: GeneratorDescriptor;
   sourceSha256: string;
+  runtime: RuntimeProfile;
   idleTimeoutMs: number;
   idleTimer: ReturnType<typeof setTimeout> | null;
   active: ActiveRun | null;
@@ -139,7 +146,7 @@ async function createSession(message: CreateSessionMessage): Promise<void> {
   }
   if (
     generator.runtime.name !== THREE_RUNTIME.name ||
-    generator.runtime.version !== THREE_RUNTIME.version
+    !/^0\.\d+\.\d+$/.test(generator.runtime.version)
   ) {
     sendError(
       'runtime-unsupported',
@@ -148,11 +155,13 @@ async function createSession(message: CreateSessionMessage): Promise<void> {
     );
     return;
   }
+  const runtime = sessionRuntime(generator.runtime.version);
 
   const session: Session = {
     id: crypto.randomUUID(),
     generator,
     sourceSha256: actualHash,
+    runtime,
     idleTimeoutMs: sessionIdleTimeout(validation.value.options?.idleTimeoutMs),
     idleTimer: null,
     active: null,
@@ -165,7 +174,7 @@ async function createSession(message: CreateSessionMessage): Promise<void> {
     requestId: message.requestId,
     sessionId: session.id,
     sourceSha256: actualHash,
-    runtime: { ...THREE_RUNTIME },
+    runtime,
     warnings: [],
   };
   if (generator.license !== undefined) ready.license = generator.license;
@@ -232,7 +241,7 @@ async function runSession(message: { ok: true; value: RunMessage }): Promise<voi
         extensionsUsed: validation.value.extensionsUsed,
         extensionsRequired: validation.value.extensionsRequired,
         warnings: validation.value.warnings,
-        runtimeRevision: THREE_RUNTIME.revision,
+        runtimeRevision: session.runtime.revision,
         sourceSha256: session.sourceSha256,
         outputSha256,
       };
@@ -341,7 +350,12 @@ window.addEventListener('message', async (event) => {
     hostVersion: HOST_VERSION,
     runtimes: [{ ...THREE_RUNTIME }],
     limits,
-    features: { freshRealm: true, residentRealm: false, debug: false },
+    features: {
+      freshRealm: true,
+      residentRealm: false,
+      debug: false,
+      importMapRuntimes: true,
+    },
   };
   send(ready);
   port.addEventListener('message', handlePortMessage);

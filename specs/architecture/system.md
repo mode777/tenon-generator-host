@@ -36,7 +36,7 @@
 | Execution realm | Sandboxed document: classic import-map bootstrap, blob import, entry call, ABI/material checks, GLTF export and transferred result (`SPEC.md` §§6.2, 8.2-8.4) | `@tenon/protocol`; session import map; CDN modules | `apps/host/src/execution/`; `apps/host/v1/execution.html`; `apps/host/public/v1/execution-bootstrap.js` |
 | Host broker | Implemented trusted static app: handshake/transport, session manager, source verifier, import-map validation/forwarding, execution supervisor, output validator integration and result channel (`SPEC.md` §6.1) | Embedder via `MessageChannel`; `@tenon/protocol`; `@tenon/output-validator`; execution realm | `apps/host/src/host/`; `apps/host/v1/embed.html`; `SPEC.md` §§6, 9-10; [module-host-broker.md](module-host-broker.md) |
 | Client SDK / Web Component | Implemented public embedder API; iframe and port lifecycle; latest-wins coalescing; typed errors; consent metadata (`SPEC.md` §11) | Host broker; `@tenon/protocol` | `packages/sdk/`; `SPEC.md` §11; [module-client-sdk.md](module-client-sdk.md) |
-| Sample embedder | Second-origin acceptance surface: source fetch/hash, consent display, GLB preview and isolation probes | SDK; sample static server | `apps/sample-embedder/`; `SPEC.md` §12, §14 |
+| Sample embedder | Second-origin acceptance surface: GLB `TENON_generator` extraction, source fetch/hash, schema-driven parameter controls, consent display, GLB preview and isolation probes | SDK; sample static server | `apps/sample-embedder/`; `SPEC.md` §12, §14 |
 | `TENON_generator` extension | Canonical glTF payload, parameter model, ABI and isolated-output contract (`TENON_generator.md`) | glTF 2.0; ESM; three.js `0.180.0`; SHA-256 | `TENON_generator.md`, `TENON_generator.schema.json`, `TENON_generator.example.json`; [module-tenon-generator-extension.md](module-tenon-generator-extension.md) |
 
 ## Other concerns
@@ -73,6 +73,7 @@
 | 2026-11-30 | D-17 GitHub Pages deployment profile: meta CSP plus embedder iframe sandbox, no dedicated-origin/header/allowlist claims | Pages cannot send `sandbox`/`frame-ancestors`/other headers and shares `*.github.io`; the deployment documents its actual constraints (`SPEC.md` §10.5; `.github/workflows/pages.yml`) | Claim header isolation on Pages (rejected); no Pages deployment (less useful) | Proposed |
 
 | 2026-12-04 | D-18 Execution CSP allows `script-src 'self' blob: https: 'unsafe-inline'` and `connect-src https:`; the opaque sandbox remains the boundary | The dynamic per-session import map needs inline authorization, and CDN modules need HTTPS; storage/DOM denial and output validation remain (`SPEC.md` §§7.3, 8.4; D-05) | Remove the execution CSP entirely; keep a static hash (impossible for per-session maps) | Proposed |
+| 2026-12-04 | D-19 The generator import map selects the three runtime version; the host accepts any well-formed `three` `0.x.y` version and derives/reports its revision | The map and generator are authoritative; the bundled exporter is compatible with tested 0.180/0.181 runtimes and `ready.runtimes` is a reference profile (`SPEC.md` §§8.2, 9.2; D-05) | Pin to 0.180.0 only; rejected because the generator owns the map | Proposed |
 
 D-01 was amended on 2026-12-03: server-side/headless execution is a deployment
 caveat, not a v1 exclusion (`SPEC.md` §3.3).

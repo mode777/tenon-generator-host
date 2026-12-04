@@ -12,7 +12,7 @@ Purpose: trusted static application that brokers sessions and isolates generator
 - Re-encode source text as UTF-8, enforce the size limit and verify SHA-256 before execution; never fetch source (`SPEC.md` §8.1).
 - Create a fresh nested opaque-origin execution realm per run; send source, entry, import map, values and runtime profile; destroy the realm on completion, cancel, timeout or error (`SPEC.md` §6.2, §9.4).
 - Validate the required session import map and forward it before module resolution; never merge defaults, require specific keys or use a local runtime (`SPEC.md` §§8.4, 9.3; D-05).
-- Report the advertised runtime profile (`three@0.180.0`, `tenon-generator-v1`) without a local-file claim and reject unsupported runtimes (`SPEC.md` §8.2).
+- Accept a well-formed `three` `0.x.y` session runtime, derive/report its revision, advertise the reference profile (`three@0.180.0`, `tenon-generator-v1`) without a local-file claim and reject non-`three` or malformed runtimes (`SPEC.md` §8.2).
 - Validate the exported GLB and compute stats, warnings and output hash before returning it (`SPEC.md` §8.5).
 - Transfer the GLB `ArrayBuffer` and metadata over the private port (`SPEC.md` §9.1, §9.3).
 

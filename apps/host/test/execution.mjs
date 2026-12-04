@@ -64,6 +64,9 @@ try {
   const noAddons = caseResult(results, 'noAddons');
   check(noAddons.ok === true, 'noAddons: run failed');
   check(Number(noAddons.glbBytes) > 0, 'noAddons: no GLB bytes');
+  const three0181 = caseResult(results, 'three0181');
+  check(three0181.ok === true, 'three0181: run failed');
+  check(Number(three0181.glbBytes) > 0, 'three0181: no GLB bytes');
   const convex = caseResult(results, 'convex');
   check(convex.ok === true, 'convex: run failed');
   check(Number(convex.glbBytes) > 0, 'convex: no GLB bytes');

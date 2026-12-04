@@ -12,7 +12,7 @@ const BASE_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   `frame-src ${HOST_ORIGIN}`,
-  "connect-src 'self'",
+  "connect-src 'self' https:",
   "img-src 'self' data: blob:",
   "style-src 'self'",
   "base-uri 'none'",
@@ -38,6 +38,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.glb': 'model/gltf-binary',
 };
 
 function headers(csp) {

@@ -5,7 +5,7 @@
 ## Stack
 
 - Language/runtime: TypeScript `5.9.3` targeting ES2022; Node `>=22` (verified with 24.22.1). Browser apps use Vite `7.3.8`; library packages compile with `tsc`.
-- Frameworks/libraries: Vitest `5.1.2`, Playwright `1.65.1`, and three.js `0.180.0`. The v1 generator runtime is pinned to revision `180`, ABI `tenon-generator-v1` (`SPEC.md` §8.2).
+- Frameworks/libraries: Vitest `5.1.2`, Playwright `1.65.1`, and three.js `0.180.0` as the reference build/exporter. The runtime ABI is `tenon-generator-v1`; generators may select another well-formed three `0.x.y` version through `generator.imports` (`SPEC.md` §8.2).
 - Data/storage: none. The host is stateless and may use in-memory state and HTTP cache only; no cookies, `localStorage`, IndexedDB, CacheStorage or service workers (`SPEC.md` §7.2).
 - Infrastructure/platform: static HTTPS site on a dedicated origin with response-header support; GitHub Pages is insufficient; the same build must be self-hostable under another HTTPS origin (`SPEC.md` §§10.1, 13). Server-side/headless execution is an operator-supplied option outside this stack (`SPEC.md` §3.3). Hosting provider, domain and operator are `TBD` (`SPEC.md` §16.7).
 
@@ -15,7 +15,7 @@
 - `packages/output-validator` (`@tenon/output-validator`) — GLB container/JSON/content validation, stats and hash; v1 allowlist is core plus `KHR_materials_unlit`.
 - `packages/sdk` (`@tenon/sdk`) — typed embedder client, latest-wins session coalescing, import-origin helper and `<tenon-generator>` Web Component.
 - `apps/host` (`@tenon/host`) — Vite multi-page app with the execution realm, host broker (`v1/embed.html`) and execution/broker/SDK test harnesses.
-- `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin acceptance surface: fetches and hashes source, uses the SDK, renders the GLB and runs the acceptance probes.
+- `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin acceptance surface: loads a GLB URL, reads `TENON_generator`, verifies source, builds parameter controls, uses the SDK, renders the GLB and runs the acceptance probes.
 - `tools/serve-host.mjs` and `docs/` — header-aware static serving, base-path/self-host support and operator/embedder documentation.
 - `.github/workflows/pages.yml` and `deploy/pages/index.html` — GitHub Pages deployment (meta CSP + embedder sandbox; see `SPEC.md` §10.5).
 

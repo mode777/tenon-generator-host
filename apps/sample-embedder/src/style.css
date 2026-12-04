@@ -59,13 +59,29 @@ label {
   color: #b9b3a8;
 }
 
-input {
-  width: 6rem;
+input,
+select {
+  width: 8rem;
   padding: 0.4rem;
   border: 1px solid #3d424c;
   border-radius: 6px;
   background: #111317;
   color: inherit;
+}
+
+input.wide,
+label.wide input {
+  width: 28rem;
+  max-width: 100%;
+}
+
+input[type='range'] {
+  width: 10rem;
+}
+
+output {
+  color: #d8c7a8;
+  font-size: 0.8rem;
 }
 
 button {

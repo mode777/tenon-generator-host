@@ -34,10 +34,10 @@
   The host shall re-encode the received source as UTF-8, enforce the 2 MiB limit and verify the declared SHA-256 before execution, and shall not fetch the source URL.
   Fit: A source hash mismatch is rejected before execution (`SPEC.md` §14.3).
 
-- `HOST-RUNTIME-PIN` — Uses only advertised runtime profiles.
-  Rationale: A generator must not silently run against an incompatible runtime (`SPEC.md` §8.2; `TENON_generator.md` §Generator).
-  The host shall accept only the runtime profiles it advertises and shall reject an unsupported runtime before execution; it shall advertise the profile without shipping local runtime files.
-  Fit: An unsupported runtime is rejected with a stable error before execution (`SPEC.md` §14.4).
+- `HOST-RUNTIME-PIN` — Uses the declared three.js version from the import map.
+  Rationale: The map is generator-owned, so a generator may choose another compatible three.js `0.x.y` version (`SPEC.md` §8.2; D-05).
+  The host shall accept a well-formed `three` `0.x.y` version, derive and report its revision, reject a non-`three` name or malformed version before execution, and advertise the reference profile without shipping local runtime files.
+  Fit: A non-`three` or malformed runtime is rejected with a stable error; a `three@0.181.0` generator runs and reports revision `181` (`SPEC.md` §14.4).
 
 - `HOST-IMPORTS` — Applies the generated import map before module resolution.
   Rationale: The generator's `three` and `three/addons/` modules must come from the CDN URLs the embedder supplied (`SPEC.md` §§8.4, 9.3; D-05).

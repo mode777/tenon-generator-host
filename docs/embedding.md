@@ -63,6 +63,11 @@ Every `three` and `three/addons/` request goes from the opaque execution realm
 to the supplied CDN. A missing module returns the stable `import` error naming
 the failed specifier or URL.
 
+`runtime.version` should match the three.js version the map provides. The host
+accepts any well-formed `three` `0.x.y` version and echoes the declared
+version/revision; `ready.runtimes` is the reference profile, not an exclusive
+allowlist.
+
 ## Consent
 
 Show the host origin, source hash, runtime, licence, provenance and the CDN

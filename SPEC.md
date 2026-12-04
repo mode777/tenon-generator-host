@@ -376,15 +376,21 @@ sandbox allow-scripts;
 
 ### 8.2 Runtime profile
 
-- v1 profile: `three@0.180.0`, revision `180`, ABI `tenon-generator-v1`.
-- The generator declares `runtime: {name: "three", version: "0.180.0"}`.
-- The host MUST reject an unsupported runtime name/version with a stable error.
+- Reference profile: `three@0.180.0`, revision `180`, ABI
+  `tenon-generator-v1`.
+- The generator declares `runtime: {name: "three", version: "0.x.y"}`. The
+  import map supplies the matching module URL; the host does not ship runtime
+  files (D-05).
+- The host MUST accept a well-formed `three` `0.x.y` version, derive the
+  session revision from that version, and report it in
+  `sessionReady`/`result`. The `ready.runtimes` list is the reference profile,
+  not an exclusive allowlist; `features.importMapRuntimes` advertises this.
+- The host MUST reject a non-`three` name or malformed version with a stable
+  `runtime-unsupported` error before execution.
 - The runtime profile is selected by the session; it is not chosen by the
   generator at runtime.
-- The host MUST report the runtime revision in `ready`/`sessionReady`/`result`.
-- The host advertises the profile but does not ship its files. The modules are
-  resolved by the session `imports` map (D-05).
-- Future profiles are additive; the host advertises them in `ready`.
+- The host advertises the reference profile but does not ship its files.
+- Future ABI profiles are additive; the host advertises them in `ready`.
 
 ### 8.3 ABI
 
@@ -537,7 +543,9 @@ host -> embedder (port)
 
 - `ready` MUST include the host build version, protocol version, runtime
   profiles, limits and feature flags. An advertised runtime profile carries no
-  local-file claim; the modules come from each session's import map.
+  local-file claim, and the list is the reference profile rather than an
+  exclusive allowlist; `features.importMapRuntimes` indicates that sessions may
+  select another `three` `0.x.y` version through their import map.
 - If the host cannot load its runtime, it MUST still report `ready` with
   `runtimeError` or return a structured error.
 - The embedder MUST time out the handshake and remove the iframe on failure.
@@ -880,11 +888,15 @@ headers and a dedicated origin. The GitHub Pages profile is implemented by
 
 1. A sample embedder loads the host cross-origin, completes the handshake,
    creates a session, runs the synthetic box generator, receives a valid GLB,
-   and previews it.
+   and previews it. It can also load a GLB URL with a `TENON_generator`
+   extension, verify the embedded/fetched source, build controls from its
+   parameter schema and rebuild it.
 2. The same session runs at least 10 different value sets without reloading the
    host; each run uses a fresh execution realm.
 3. A source hash mismatch is rejected before execution.
-4. An unsupported runtime is rejected before execution.
+4. A non-`three` or malformed runtime is rejected before execution. Other
+   well-formed `three` `0.x.y` versions are accepted when the import map
+   supplies them.
 5. A generator that attempts `localStorage`, `document.cookie`, `indexedDB`,
    `parent.document`, `top.location`, `window.open`, an HTTP request, `eval` or
    a Worker fails or is blocked; no host/embedder storage is read or written.
@@ -1017,6 +1029,7 @@ superseded by D-05/D-18.
 | D-16 | v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | Proposed |
 | D-17 | GitHub Pages deployment profile: meta CSP plus embedder iframe sandbox; no dedicated-origin/header/allowlist claims | Proposed |
 | D-18 | CDN modules are unverified and may change or exfiltrate; the execution CSP allows HTTPS scripts, `blob:` source modules and `'unsafe-inline'` for the dynamic import map, while the opaque sandbox remains the boundary | Proposed |
+| D-19 | The generator import map selects the three runtime version; the host accepts any well-formed `three` `0.x.y` version, derives/reports its revision, and treats `ready.runtimes` as the reference profile rather than an allowlist | Proposed |
 
 D-14 was accepted for the M0 implementation on 2026-11-30. D-15 was accepted
 for stage 02 and D-16 for stage 04 on 2026-11-30. D-17 was accepted for the
@@ -1030,7 +1043,8 @@ D-05, D-09, D-14 and D-15 were amended on 2026-12-04 for the CDN import-map
 change; D-14 is superseded and D-18 records the execution-CSP tradeoff.
 
 D-17 was reworded on 2026-12-04: the GitHub Pages deployment is a supported
-deployment profile with its documented header/origin limitations.
+deployment profile with its documented header/origin limitations. D-19 was
+added on 2026-12-04 for generator-selected three runtime versions.
 
 ## 18. References
 

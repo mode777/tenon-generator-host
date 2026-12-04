@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; frame-src 'self' http://127.0.0.1:4180; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; script-src 'self'; frame-src 'self' http://127.0.0.1:4180; connect-src 'self' https:; img-src 'self' data: blob:; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>TENON Sample Embedder</title>
   </head>
@@ -14,22 +14,28 @@
     <main>
       <h1>TENON Generator Host — sample embedder</h1>
       <p class="lede">
-        The host runs on <code>127.0.0.1:4180</code>; this page is a different
-        origin. Source is fetched and hashed here, then sent to the host.
+        Load a GLB with a <code>TENON_generator</code> extension, or use the
+        built-in box asset. The sample fetches and hashes the generator source,
+        reads its import map and parameter schema, and runs it through the host.
       </p>
+      <section class="panel">
+        <h2>Asset</h2>
+        <form id="glb-form">
+          <label class="wide">
+            GLB URL
+            <input id="glb-url" type="text" value="generators/box.glb" spellcheck="false" />
+          </label>
+          <button id="load-glb" type="submit">Load GLB</button>
+        </form>
+        <p id="glb-status">starting…</p>
+      </section>
       <section class="panel">
         <h2>Consent metadata</h2>
         <pre id="meta">loading…</pre>
       </section>
       <section class="panel">
         <h2>Parameters</h2>
-        <form id="params">
-          <label>Width <input id="width" type="number" value="1" min="0.1" step="0.1" /></label>
-          <label>Height <input id="height" type="number" value="2" min="0.1" step="0.1" /></label>
-          <label>Depth <input id="depth" type="number" value="3" min="0.1" step="0.1" /></label>
-          <label>Color <input id="color" type="color" value="#c8b89e" /></label>
-          <button id="run" type="submit">Run generator</button>
-        </form>
+        <form id="params"></form>
         <p id="status">starting…</p>
       </section>
       <section class="panel">

@@ -51,6 +51,11 @@ required and is the authoritative import map:
 - The map is installed before the first module resolution. The host does not
   merge defaults or use a local runtime.
 
+`runtime.version` is the generator's declared three.js version. The host accepts
+any well-formed `three` `0.x.y` version and uses the import map for the modules;
+`ready.runtimes` is the reference profile, not an exclusive allowlist. A
+non-`three` name or malformed version is rejected with `runtime-unsupported`.
+
 ## Values
 
 - Keys match `^[A-Za-z_][A-Za-z0-9_.-]*$`, are at most 128 characters and unique.
