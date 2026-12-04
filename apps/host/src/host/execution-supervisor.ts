@@ -12,6 +12,7 @@ export interface ExecutionSource {
 export interface ExecutionOptions {
   source: ExecutionSource;
   entry: string;
+  imports: Record<string, string>;
   values: ValuePair[];
   timeoutMs: number;
 }
@@ -82,7 +83,18 @@ export function startExecution(options: ExecutionOptions): RunningExecution {
     const data = event.data;
     if (!data || typeof data !== 'object') return;
     const message = data as Record<string, unknown>;
-    if (message.nonce !== nonce || message.runId !== runId) return;
+    if (message.nonce !== nonce) return;
+    if (message.type === 'exec-fatal') {
+      const error = message.error;
+      const record =
+        error && typeof error === 'object' ? (error as Record<string, unknown>) : {};
+      const code = isErrorCode(record.code) ? record.code : 'import';
+      const text =
+        typeof record.message === 'string' ? record.message : 'execution realm failed to load';
+      finish(failure(code, text));
+      return;
+    }
+    if (message.runId !== runId) return;
     if (message.type === 'exec-result') {
       if (!(message.glb instanceof ArrayBuffer) || message.glb.byteLength === 0) {
         finish(failure('export', 'execution returned no GLB bytes'));
@@ -145,7 +157,7 @@ export function startExecution(options: ExecutionOptions): RunningExecution {
     };
     channel.port1.addEventListener('message', onReady);
     iframe.contentWindow?.postMessage(
-      { type: 'exec-init', protocol: 1, nonce },
+      { type: 'exec-init', protocol: 1, nonce, imports: options.imports },
       '*',
       [channel.port2],
     );

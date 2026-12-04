@@ -5,6 +5,11 @@ const status = document.getElementById('status');
 const cases: Record<string, unknown> = {};
 const results: Record<string, unknown> = { cases };
 
+const CDN_IMPORTS: Record<string, string> = {
+  three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+  'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+};
+
 const BOX_SOURCE = `
 import * as THREE from 'three';
 export function entry(values) {
@@ -139,6 +144,7 @@ async function createSession(
   overrides: {
     sha256?: string;
     runtime?: { name: string; version: string };
+    imports?: Record<string, string> | null;
     options?: Record<string, unknown>;
   } = {},
 ): Promise<Record<string, unknown>> {
@@ -153,6 +159,9 @@ async function createSession(
       entry: 'entry',
       source: { text: source, sha256, kind: 'inline' },
       runtime: overrides.runtime ?? { name: 'three', version: '0.180.0' },
+      ...(overrides.imports === null
+        ? {}
+        : { imports: overrides.imports ?? CDN_IMPORTS }),
     },
     ...(overrides.options === undefined ? {} : { options: overrides.options }),
   });
@@ -281,6 +290,30 @@ async function main(): Promise<void> {
     }),
   );
   await record('missingSource', async () => createSession(host, ''));
+  await record('importsMissing', async () =>
+    createSession(host, BOX_SOURCE, { imports: null }),
+  );
+  await record('importsHttp', async () =>
+    createSession(host, BOX_SOURCE, {
+      imports: { ...CDN_IMPORTS, three: 'http://cdn.example/three.module.js' },
+    }),
+  );
+  await record('importsRelative', async () =>
+    createSession(host, BOX_SOURCE, {
+      imports: { ...CDN_IMPORTS, three: '../three.module.js' },
+    }),
+  );
+  await record('importsNoAddons', async () => {
+    const { 'three/addons/': _addons, ...imports } = CDN_IMPORTS;
+    return createSession(host, BOX_SOURCE, { imports });
+  });
+  await record('importsOversized', async () => {
+    const imports: Record<string, string> = { ...CDN_IMPORTS };
+    for (let index = 0; index < 40; index += 1) {
+      imports[`extra${index}`] = `https://cdn.example/${index}.js`;
+    }
+    return createSession(host, BOX_SOURCE, { imports });
+  });
   await record('malformed', async () => {
     const response = waitForMessage(host.port, (message) => message.type === 'error');
     host.port.postMessage({ type: 'not-a-message' });

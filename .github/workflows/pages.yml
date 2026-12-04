@@ -1,4 +1,4 @@
-name: Deploy demo to GitHub Pages
+name: Deploy host to GitHub Pages
 
 on:
   push:
@@ -32,7 +32,6 @@ jobs:
       - name: Build packages
         run: |
           npm run build -w @tenon/protocol
-          npm run build -w @tenon/runtime-three
           npm run build -w @tenon/output-validator
           npm run build -w @tenon/sdk
 

@@ -25,7 +25,7 @@ Purpose: canonical glTF 2.0 extension carrying a generator, parameters, ABI and 
 ## Relevant details (optional)
 
 - `sha256` authenticates the generator source only, not the runtime or import URLs (`TENON_generator.md` §§Generator, Import resolution).
-- `generator.imports` is a resolution hint, not a trust anchor; a consumer should prefer its own pinned runtime (`TENON_generator.md` §Import resolution).
+- `generator.imports` is a resolution map, not a trust anchor. A consumer may use its own runtime; the reference host requires the map, validates it and treats CDN modules as untrusted (`TENON_generator.md` §Import resolution; `SPEC.md` §8.4).
 - The extension is not a rendering or behaviour extension and is unrelated to the glTF `asset.generator` string (`TENON_generator.md` §Overview).
 - The name and `TENON` prefix are provisional until Khronos registration (`TENON_generator.md` §Publishing and promotion).
 

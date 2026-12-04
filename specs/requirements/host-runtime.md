@@ -4,8 +4,8 @@
 
 ## Requirements
 
-- `HOST-STATIC` — Runs as a static, client-side application with no server-side execution.
-  Rationale: Embedders need a public runtime without a trusted backend, and static hosting enables self-hosting (`SPEC.md` §10.1).
+- `HOST-STATIC` — Ships as a static, client-side application; server-side/headless execution is operator-supplied.
+  Rationale: Embedders need a public runtime without a trusted backend, static hosting enables self-hosting, and a server-side/headless runner is not part of the v1 deliverable (`SPEC.md` §§3.3, 10.1).
   The host shall be a static, client-side web application served over HTTPS.
   Fit: A production build can be served without server-side execution and the sample embedder completes a run (`SPEC.md` §14.1).
 
@@ -25,9 +25,9 @@
   Fit: `sessionReady` echoes the accepted source hash and runtime, and no execution occurs before `run` (`SPEC.md` §9.4).
 
 - `HOST-FRESH-REALM` — Runs every invocation in a fresh nested realm.
-  Rationale: Reusing a realm would let generator globals, module state, timers and memory leak into later runs (`SPEC.md` §6.2).
-  The host shall execute every `run` in a fresh nested opaque-origin iframe and shall destroy that iframe after completion, cancellation, timeout or error.
-  Fit: Ten value sets in one session each use a new realm and return a valid GLB (`SPEC.md` §14.2).
+  Rationale: Reusing a realm would let generator globals, module state, timers, import maps and memory leak into later runs (`SPEC.md` §6.2).
+  The host shall execute every `run` in a fresh nested opaque-origin iframe, install the session import map before the first module resolution and destroy that iframe after completion, cancellation, timeout or error.
+  Fit: Ten value sets in one session each use a new realm, resolve modules from the CDN and return a valid GLB (`SPEC.md` §14.2).
 
 - `HOST-SOURCE-VERIFY` — Verifies source integrity before execution.
   Rationale: The embedder fetches and verifies source; the host must not trust the text or fetch the URL (`SPEC.md` §8.1; D-04).
@@ -36,8 +36,23 @@
 
 - `HOST-RUNTIME-PIN` — Uses only advertised runtime profiles.
   Rationale: A generator must not silently run against an incompatible runtime (`SPEC.md` §8.2; `TENON_generator.md` §Generator).
-  The host shall accept only the runtime profiles it advertises and shall reject an unsupported runtime before execution.
+  The host shall accept only the runtime profiles it advertises and shall reject an unsupported runtime before execution; it shall advertise the profile without shipping local runtime files.
   Fit: An unsupported runtime is rejected with a stable error before execution (`SPEC.md` §14.4).
+
+- `HOST-IMPORTS` — Applies the generated import map before module resolution.
+  Rationale: The generator's `three` and `three/addons/` modules must come from the CDN URLs the embedder supplied (`SPEC.md` §§8.4, 9.3; D-05).
+  The host shall require `generator.imports` for `javascript-esm`, store it with the session and pass it to the fresh execution realm before the first module resolution.
+  Fit: A generator importing `three/addons/geometries/ConvexGeometry.js` resolves it and its `ConvexHull.js` dependency from the CDN and runs (`SPEC.md` §14.15).
+
+- `HOST-IMPORTS-VALIDATE` — Rejects unsafe import maps.
+  Rationale: An import map is executable module resolution and must not admit non-HTTPS, relative, credentialed or oversized targets (`SPEC.md` §§7.7, 8.4).
+  The host shall require a `three/addons/` entry, absolute `https://` values without credentials, non-empty bounded keys/values and a bounded entry count, and shall reject the session before execution when any check fails. A `three` entry is optional; a generator that imports `three` must declare it.
+  Fit: `http:`, relative, `data:`, `blob:`, `javascript:`, credentialed, missing-`three/addons/` and oversized maps return `protocol`; a map without `three` is accepted (`SPEC.md` §14.16).
+
+- `HOST-CDN-IMPORT-ERROR` — Names failed module loads.
+  Rationale: Without a local fallback, embedders need to identify a CDN or specifier failure (`SPEC.md` §§8.4, 9.5).
+  If a runtime, addon or generator module fails to load, then the host shall return the stable `import` error and name the failed specifier or URL.
+  Fit: An unresolvable addon returns `import` and names its CDN URL (`SPEC.md` §14.15).
 
 - `HOST-CANCEL-TIMEOUT` — Terminates runs that exceed their budget or are cancelled.
   Rationale: JavaScript in a realm cannot be interrupted reliably, so the realm must be destroyed (`SPEC.md` §6.2).
@@ -46,8 +61,8 @@
 
 - `HOST-STATELESS` — Persists no user or generator data.
   Rationale: The host is a runtime, not a data controller; storage would add privacy and exfiltration risk (`SPEC.md` §§7.2, 10.4).
-  The host shall not persist source, values, GLB, metadata or cookies and shall use only in-memory state and HTTP cache.
-  Fit: Storage and network inspection after runs shows no source, values, GLB or metadata persisted or sent to a third party (`SPEC.md` §14.10).
+  The host shall not persist source, values, GLB, metadata, cookies or CDN module bytes and shall use only in-memory state and HTTP cache.
+  Fit: Storage and network inspection after runs shows no source, values, GLB or metadata persisted by the host; CDN requests come directly from the execution realm (`SPEC.md` §§10.4, 14.10).
 
 - `HOST-MEMORY-STABLE` — Does not accumulate memory across runs.
   Rationale: Long-lived embedder panels run many generations in one session (`SPEC.md` §12).

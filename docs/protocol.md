@@ -23,6 +23,34 @@ The embedder creates the host iframe, waits for `load`, creates a `MessageChanne
 | host → embedder | `error` | Protocol/session/host error |
 | host → embedder | `sessionExpired` | Idle timeout |
 
+## Generator descriptor
+
+`createSession.generator` is a `javascript-esm` descriptor. `imports` is
+required and is the authoritative import map:
+
+```json
+{
+  "format": "javascript-esm",
+  "formatVersion": 1,
+  "entry": "entry",
+  "source": { "text": "...", "sha256": "...", "kind": "inline" },
+  "runtime": { "name": "three", "version": "0.180.0" },
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+```
+
+- `three/addons/` is required. A `three` entry is optional; if the generator
+  imports `three`, it must be declared or the import fails.
+- Every value must be an absolute `https://` URL without credentials.
+- The host rejects `http:`, relative, `data:`, `blob:`, `javascript:`,
+  credentialed, empty, missing-`three/addons/` and oversized maps before
+  execution.
+- The map is installed before the first module resolution. The host does not
+  merge defaults or use a local runtime.
+
 ## Values
 
 - Keys match `^[A-Za-z_][A-Za-z0-9_.-]*$`, are at most 128 characters and unique.
@@ -36,6 +64,9 @@ The embedder creates the host iframe, waits for `load`, creates a `MessageChanne
 | Source bytes | 2 MiB |
 | GLB bytes | 8 MiB |
 | Values entries | 256 |
+| Import-map entries | 32 |
+| Import-map key characters | 256 |
+| Import-map URL characters | 2048 |
 | Load timeout | 5 s |
 | Run timeout | 12 s |
 | Session idle | 5 min |
@@ -52,11 +83,13 @@ The host reports its effective limits in `ready`; a self-host may use stricter l
 
 Stable codes include `protocol`, `protocol-unsupported`, `host-load`, `host-ready-timeout`, `session-unknown`, `session-expired`, `session-disposed`, `busy`, `cancelled`, `timeout`, `source-missing`, `source-size`, `source-hash`, `runtime-unsupported`, `runtime-load`, `import`, `entry-missing`, `generator`, `abi-output`, `abi-scene`, `material`, `export`, `output-size`, `output-invalid`, `output-uri`, `output-extension`, `output-animations`, `output-extras`, `output-structure` and `internal`.
 
-Errors never include host paths, secrets, stack traces or raw source. `TenonError` exposes the code and retryable flag.
+`import` covers generator and CDN module-load failures; its message names the
+failed specifier or URL. Errors never include host paths, secrets, stack traces
+or raw source. `TenonError` exposes the code and retryable flag.
 
 ## Versioning
 
-Protocol major is `1`. Hosts reject an unsupported major with `protocol-unsupported`. Unknown optional fields are ignored. Host paths are versioned and assets are content-hashed.
+Protocol major is `1`. Hosts reject an unsupported major with `protocol-unsupported`. Unknown optional fields are ignored. `generator.imports` is required for `javascript-esm` in this revision; clients and hosts must be updated together. Host paths are versioned and hashed assets are immutable. `v1/execution-main.js` is fixed-name and served `no-cache`.
 
 ## Output
 

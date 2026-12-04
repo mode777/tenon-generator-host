@@ -19,10 +19,10 @@
   The host shall reject `ShaderMaterial`/`RawShaderMaterial`, animations, `extras`, `TENON_generator` recursion and external URIs, and shall clear `userData` before export.
   Fit: Each prohibited case is rejected with its stable error (`SPEC.md` §14.6).
 
-- `GEN-IMPORTS` — Resolves only allowlisted bare specifiers.
-  Rationale: Arbitrary imports would load unreviewed code and bypass the pinned runtime (`SPEC.md` §8.4; D-05).
-  The host shall resolve only `three`, `three/addons/exporters/GLTFExporter.js`, `three/addons/geometries/ConvexGeometry.js` and `three/addons/utils/BufferGeometryUtils.js` from the pinned runtime, and shall reject relative, absolute-path or URL imports, `import.meta`, dynamic `import()`, `eval` and `new Function`.
-  Fit: A generator using a disallowed import or dynamic evaluation fails or is blocked (`SPEC.md` §14.5).
+- `GEN-IMPORTS` — Resolves bare specifiers from the supplied CDN import map.
+  Rationale: The embedder supplies the authoritative `three`/addon URLs; the host must not vendor a runtime or silently use local defaults (`SPEC.md` §8.4; D-05).
+  The host shall require `generator.imports` with `three/addons/`, require absolute HTTPS values without credentials and bounded sizes, install the map before module resolution, and reject relative, absolute-path or URL imports, `import.meta`, dynamic `import()`, `eval` and `new Function`. A `three` entry is optional; a generator that imports `three` must declare it.
+  Fit: `ConvexGeometry` and its `ConvexHull.js` dependency resolve from the CDN, while an unsafe map or prohibited evaluation fails (`SPEC.md` §§14.5, 14.15, 14.16).
 
 - `GEN-EXPORT` — Exports one deterministic GLB root.
   Rationale: The embedder preview expects a single root and portable binary glTF (`SPEC.md` §8.3).
@@ -36,7 +36,7 @@
 
 - `GEN-LIMITS` — Enforces source, input, output and time limits.
   Rationale: Browser limits are best-effort, but the host can still bound its own work (`SPEC.md` §7.6, §8.6).
-  The host shall enforce source 2 MiB, GLB 8 MiB, 256 value entries, load timeout 5 s, run timeout 12 s, JSON chunk 2 MiB and the node, mesh, primitive, triangle, material, texture, image and accessor limits, and shall report its limits in `ready`.
+  The host shall enforce source 2 MiB, GLB 8 MiB, 256 value entries, 32 import-map entries, 256-character import keys, 2048-character import URLs, load timeout 5 s, run timeout 12 s, JSON chunk 2 MiB and the node, mesh, primitive, triangle, material, texture, image and accessor limits, and shall report its limits in `ready`.
   Fit: Oversized or over-budget inputs and outputs are rejected, and `ready` advertises the effective limits (`SPEC.md` §§8.6, 14.6).
 
 - `GEN-DETERMINISM` — Requires reproducible, side-effect-free construction.

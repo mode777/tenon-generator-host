@@ -58,6 +58,8 @@ export interface GeneratorDescriptor {
   entry: string;
   source: GeneratorSource;
   runtime: RuntimeDescriptor;
+  /** Authoritative HTML import map fragment. Values are absolute HTTPS URLs. */
+  imports: Record<string, string>;
   license?: License;
   provenance?: Provenance;
   metadata?: Record<string, unknown>;

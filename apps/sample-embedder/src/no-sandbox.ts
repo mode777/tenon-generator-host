@@ -4,6 +4,12 @@ const HOST_URL =
   new URLSearchParams(location.search).get('host') ??
   'http://127.0.0.1:4180/v1/embed.html';
 
+const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0';
+const GENERATOR_IMPORTS: Record<string, string> = {
+  three: `${THREE_CDN}/build/three.module.js`,
+  'three/addons/': `${THREE_CDN}/examples/jsm/`,
+};
+
 function waitForMessage(
   port: MessagePort,
   predicate: (data: Record<string, unknown>) => boolean,
@@ -68,6 +74,7 @@ async function main(): Promise<void> {
       entry: 'entry',
       source: { text: source, sha256, kind: 'inline' },
       runtime: { name: 'three', version: '0.180.0' },
+      imports: GENERATOR_IMPORTS,
     },
   });
   const sessionReady = await waitForMessage(

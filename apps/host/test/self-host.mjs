@@ -72,22 +72,35 @@ try {
     `http://127.0.0.1:${port}${base}v1/execution.html`,
   );
   const executionCsp = executionResponse.headers.get('content-security-policy') ?? '';
-  check(executionCsp.includes("script-src 'self' blob:"), 'missing execution CSP');
-  check(executionCsp.includes('sha256-'), 'missing execution import-map hash');
+  check(
+    executionCsp.includes("script-src 'self' blob: https: 'unsafe-inline'"),
+    'missing execution CSP',
+  );
+  check(executionCsp.includes('connect-src https:'), 'missing execution connect CSP');
+  check(!executionCsp.includes('sha256-'), 'stale execution import-map hash');
+  const executionMain = await fetch(
+    `http://127.0.0.1:${port}${base}v1/execution-main.js`,
+  );
+  check(executionMain.ok, 'execution entry missing');
+  check(
+    executionMain.headers.get('access-control-allow-origin') === '*',
+    'execution entry CORS missing',
+  );
+  check(
+    (executionMain.headers.get('cache-control') ?? '').includes('no-cache'),
+    'execution entry cache policy',
+  );
   const runtimeResponse = await fetch(
     `http://127.0.0.1:${port}${base}runtimes/three-0.180.0/build/three.module.js`,
   );
-  check(
-    runtimeResponse.headers.get('access-control-allow-origin') === '*',
-    'runtime CORS missing',
-  );
-  check(
-    (runtimeResponse.headers.get('cache-control') ?? '').includes('immutable'),
-    'runtime cache policy',
-  );
+  check(runtimeResponse.status === 404, 'local runtime still served');
   const manifest = await (await fetch(`http://127.0.0.1:${port}${base}build-manifest.json`)).json();
   check(manifest.base === base, 'manifest base path');
   check(manifest.files.length > 0, 'manifest files');
+  check(
+    !manifest.files.some((file) => file.path.startsWith('runtimes/')),
+    'manifest still lists runtimes',
+  );
 
   browser = cdpUrl
     ? await chromium.connectOverCDP(cdpUrl)
@@ -121,8 +134,9 @@ try {
         headers: {
           hostCsp,
           executionCsp,
-          runtimeCors: runtimeResponse.headers.get('access-control-allow-origin'),
-          runtimeCache: runtimeResponse.headers.get('cache-control'),
+          executionMainCors: executionMain.headers.get('access-control-allow-origin'),
+          executionMainCache: executionMain.headers.get('cache-control'),
+          runtimeStatus: runtimeResponse.status,
         },
         manifest: { base: manifest.base, files: manifest.files.length },
         result,

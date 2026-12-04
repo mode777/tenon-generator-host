@@ -2,6 +2,7 @@ import {
   DEFAULT_LIMITS,
   makeError,
   utf8ByteLength,
+  validateImports,
   validateValues,
   type ErrorCode,
   type Validation,
@@ -14,6 +15,7 @@ export interface ExecInitMessage {
   type: 'exec-init';
   protocol: typeof EXEC_PROTOCOL_VERSION;
   nonce: string;
+  imports: Record<string, string>;
 }
 
 export interface ExecReadyMessage {
@@ -80,10 +82,13 @@ export function validateExecInit(input: unknown): Validation<ExecInitMessage> {
   if (typeof input.nonce !== 'string' || input.nonce.length === 0) {
     return fail('exec-init.nonce must be a non-empty string');
   }
+  const imports = validateImports(input.imports);
+  if (!imports.ok) return imports;
   return pass({
     type: 'exec-init',
     protocol: EXEC_PROTOCOL_VERSION,
     nonce: input.nonce,
+    imports: imports.value,
   });
 }
 

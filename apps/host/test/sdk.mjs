@@ -91,6 +91,7 @@ try {
     'dispose: wrong code',
   );
   check(caseResult(data, 'sourceHash').code === 'source-hash', 'sourceHash: wrong code');
+  check(caseResult(data, 'importsInvalid').code === 'protocol', 'importsInvalid: wrong code');
   check(
     caseResult(data, 'unsupportedRuntime').code === 'runtime-unsupported',
     'unsupportedRuntime: wrong code',

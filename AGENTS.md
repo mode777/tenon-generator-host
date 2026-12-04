@@ -22,16 +22,17 @@ publish or operate a public host without explicit user approval.
 - Do not silently turn a proposed decision into an implemented one. The
   decision log marks items as `Proposed`; implementation starts only after the
   user accepts the relevant decisions.
-- Do not add arbitrary library loading, service-side source fetching, browser
-  storage, or `allow-same-origin` to the design. Those are deliberate
-  exclusions; changing them requires a new decision and a security review.
+- Do not add a host-side library registry, service-side source fetching, browser
+  storage, a local runtime fallback, or `allow-same-origin` to the design.
+  CDN import maps are allowed only through validated `generator.imports` under
+  D-05/D-18; changing that security model requires a new decision and review.
 - Do not treat a source SHA-256 as trust. It is integrity only; the embedder
   owns user consent.
-- Keep the production/beta host on a dedicated origin. A path on a shared origin
-  is not an isolation boundary. The GitHub Pages demo profile (`SPEC.md` §10.5)
-  is non-production only: meta CSP plus the embedder iframe sandbox, no
-  dedicated-origin/header/allowlist claims, and no sensitive source or values.
-  Never deploy the production profile to GitHub Pages.
+- Keep the header-capable production/beta profile on a dedicated origin. A path
+  on a shared origin is not an isolation boundary. The GitHub Pages deployment
+  (`SPEC.md` §10.5) uses meta CSP plus the embedder iframe sandbox and does not
+  claim dedicated-origin/header/allowlist isolation. Document its actual
+  constraints.
 - Record any stack, repository-layout, hosting-provider or package-boundary
   change in the decision log before writing code.
 - Verify with `npm run build`, `npm test` and `npm run typecheck`; run the

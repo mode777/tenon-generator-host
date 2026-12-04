@@ -123,7 +123,7 @@
         },
         "imports": {
           "type": "object",
-          "description": "Import Maps imports fragment used to resolve bare specifiers in the source.",
+          "description": "Import Maps imports fragment used to resolve bare specifiers in the source. The reference host requires it for javascript-esm, requires a three/addons/ entry, and accepts absolute HTTPS URLs without credentials only. A three entry is optional.",
           "additionalProperties": {
             "$ref": "#/$defs/httpsUrl"
           }

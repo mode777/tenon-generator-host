@@ -95,7 +95,11 @@ export async function startServer({ port = DEFAULT_PORT } = {}) {
       await sendFile(res, path.join(distRoot, 'v1/execution.html'), { csp: executionCsp() }, method);
       return;
     }
-    if (pathname.startsWith('/assets/') || pathname.startsWith('/runtimes/')) {
+    if (
+      pathname.startsWith('/assets/') ||
+      pathname === '/v1/execution-main.js' ||
+      pathname === '/v1/execution-bootstrap.js'
+    ) {
       await sendFile(
         res,
         path.join(distRoot, pathname.slice(1)),

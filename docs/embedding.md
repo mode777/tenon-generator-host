@@ -1,6 +1,8 @@
 # Embedding
 
-The host is a static, cross-origin iframe that runs a `TENON_generator` ESM module and returns a validated GLB. Use `@tenon/sdk`; do not speak raw `postMessage` in application code.
+The reference host is a static, cross-origin iframe that runs a `TENON_generator` ESM module and returns a validated GLB. Use `@tenon/sdk`; do not speak raw `postMessage` in application code.
+
+This guide covers the browser iframe. A server-side or headless-browser runner is not shipped by this repository and must supply equivalent isolation; see `SPEC.md` §3.3.
 
 ## Host URL
 
@@ -28,6 +30,10 @@ const session = await client.createSession({
   entry: 'entry',
   source: { text: sourceText, sha256: sourceSha256, kind: 'inline' },
   runtime: { name: 'three', version: '0.180.0' },
+  imports: {
+    three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+    'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+  },
   license: { name: 'Example' },
   provenance: { title: 'Example box' },
 });
@@ -38,11 +44,37 @@ const result = await session.run([
 ]);
 ```
 
-`createSession` returns a `TenonSession` with `run`, `cancel` and `dispose`. `client.dispose()` closes the port and removes the iframe. Source acquisition and user consent stay with the embedder; the SDK never fetches source.
+`createSession` returns a `TenonSession` with `run`, `cancel` and `dispose`. `client.dispose()` closes the port and removes the iframe. Source acquisition and user consent stay with the embedder; the SDK never fetches source or CDN modules.
+
+## Import map
+
+`imports` is required for `javascript-esm`. It is the authoritative HTML
+Import Maps fragment for `three` and `three/addons/`:
+
+- Values must be absolute `https://` URLs without credentials.
+- The map must contain `three/addons/`. A `three` entry is optional; if the
+  generator imports `three`, it must be declared or the import fails.
+- A prefix key (`three/addons/`) must map to a URL ending in `/`.
+- The host rejects `http:`, relative, `data:`, `blob:`, `javascript:`,
+  credentialed, empty, missing-`three/addons/` and oversized maps before
+  execution.
+- The host does not merge defaults and has no local runtime fallback.
+
+Every `three` and `three/addons/` request goes from the opaque execution realm
+to the supplied CDN. A missing module returns the stable `import` error naming
+the failed specifier or URL.
 
 ## Consent
 
-Show the host origin, source hash, runtime, licence and provenance before the first run. The session exposes `sourceSha256`, `runtime`, `license`, `provenance` and `warnings`. A source hash is integrity, not trust; do not describe it as a reputation signal.
+Show the host origin, source hash, runtime, licence, provenance and the CDN
+origins from `imports` before the first run. The session exposes
+`sourceSha256`, `runtime`, `license`, `provenance` and `warnings`. A source hash
+is integrity, not trust; do not describe it as a reputation signal.
+
+CDN modules are unverified and can change over time. They run in the same
+sandbox as the generator and can exfiltrate source or values over HTTPS. Warn
+users and do not send secrets to an untrusted generator. The sandbox still
+blocks storage, the parent DOM, HTTP, workers, frames and forms.
 
 ## Embedder CSP
 
@@ -52,7 +84,7 @@ Allow the host origin in `frame-src`:
 Content-Security-Policy: frame-src https://generator.example;
 ```
 
-The SDK sets `sandbox="allow-scripts"` on the iframe and never adds `allow-same-origin`. The host also self-sandboxes with its own CSP response header.
+The SDK sets `sandbox="allow-scripts"` on the iframe and never adds `allow-same-origin`. The host also self-sandboxes with its own CSP response header. The execution realm's CSP allows HTTPS CDN modules and `connect-src https:` by design; the sandbox remains the boundary.
 
 ## Lifecycle
 
@@ -83,6 +115,6 @@ The element exposes `createSession`, `run`, `cancel` and `dispose`; removing it 
 
 Pass the self-hosted `v1/embed.html` URL as `src`. The embedder CSP must allow that origin. See [hosting](hosting.md).
 
-## GitHub Pages demo
+## GitHub Pages deployment
 
-The repository workflow deploys a non-production demo to Pages using the §10.5 profile (meta CSP plus the embedder iframe sandbox). Do not use it for sensitive source, values or credentials; see [hosting](hosting.md#github-pages-demo-profile).
+The repository workflow deploys to Pages using the §10.5 profile (meta CSP plus the embedder iframe sandbox). GitHub Pages cannot send response headers, so this deployment does not claim dedicated-origin or response-header isolation; see [hosting](hosting.md#github-pages-deployment-profile).

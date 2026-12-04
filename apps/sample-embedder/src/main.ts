@@ -2,13 +2,20 @@ import './style.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { sha256Hex } from '@tenon/protocol';
-import { TenonHostClient, isTenonError } from '@tenon/sdk';
+import { TenonHostClient, importOrigins, isTenonError } from '@tenon/sdk';
 
 const DEFAULT_HOST = 'http://127.0.0.1:4180/v1/embed.html';
 const hostUrl =
   new URLSearchParams(location.search).get('host') ??
   import.meta.env.VITE_TENON_HOST_URL ??
   DEFAULT_HOST;
+
+const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0';
+const GENERATOR_IMPORTS: Record<string, string> = {
+  three: `${THREE_CDN}/build/three.module.js`,
+  'three/addons/': `${THREE_CDN}/examples/jsm/`,
+};
+const CDN_ORIGINS = importOrigins(GENERATOR_IMPORTS);
 
 const status = document.getElementById('status');
 const meta = document.getElementById('meta');
@@ -104,6 +111,7 @@ async function boot(): Promise<void> {
     entry: 'entry',
     source: { text: sourceText, sha256: sourceSha256, kind: 'inline' },
     runtime: { name: 'three', version: '0.180.0' },
+    imports: GENERATOR_IMPORTS,
     license: { name: 'Sample embedder' },
     provenance: { title: 'Sample box' },
   });
@@ -114,6 +122,8 @@ async function boot(): Promise<void> {
         source: 'generators/box.js (fetched and hashed here)',
         sourceSha256,
         runtime: session.runtime,
+        imports: GENERATOR_IMPORTS,
+        cdnOrigins: CDN_ORIGINS,
         license: session.license,
         provenance: session.provenance,
         warnings: session.warnings,
@@ -122,7 +132,7 @@ async function boot(): Promise<void> {
       2,
     );
   }
-  setStatus('ready');
+  setStatus(`ready — modules from ${CDN_ORIGINS.join(', ')}`);
   (window as unknown as { __SAMPLE_READY__: boolean }).__SAMPLE_READY__ = true;
 }
 
@@ -138,6 +148,7 @@ async function acceptanceRun(
       entry: 'entry',
       source: { text: source, sha256: await sha256Hex(source), kind: 'inline' },
       runtime: { name: 'three', version: '0.180.0' },
+      imports: GENERATOR_IMPORTS,
     });
     const result = await acceptanceSession.run(values);
     return {

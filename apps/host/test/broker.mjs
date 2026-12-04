@@ -110,6 +110,15 @@ try {
     caseResult(data, 'missingSource').code === 'source-missing',
     'missingSource: wrong code',
   );
+  for (const name of [
+    'importsMissing',
+    'importsHttp',
+    'importsRelative',
+    'importsNoAddons',
+    'importsOversized',
+  ]) {
+    check(caseResult(data, name).code === 'protocol', `${name}: wrong code`);
+  }
   check(caseResult(data, 'malformed').code === 'protocol', 'malformed: wrong code');
 
   const timeout = caseResult(data, 'timeout');

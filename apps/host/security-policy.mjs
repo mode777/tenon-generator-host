@@ -1,6 +1,3 @@
-export const IMPORT_MAP_HASH = '5680tsUJeAN6copbNM40/OHyhv4Y8Huhhg+c6AdDQ84=';
-export const IMPORT_MAP_CSP_HASH = `'sha256-${IMPORT_MAP_HASH}'`;
-
 export function hostCsp(frameAncestors = '*') {
   return [
     'sandbox allow-scripts',
@@ -24,10 +21,14 @@ export function executionCsp() {
   return [
     'sandbox allow-scripts',
     "default-src 'none'",
-    `script-src 'self' blob: ${IMPORT_MAP_CSP_HASH}`,
+    // 'unsafe-inline' authorizes the per-session import map; https: authorizes
+    // CDN modules; blob: authorizes the generator source module.
+    "script-src 'self' blob: https: 'unsafe-inline'",
     'img-src blob: data:',
     "style-src 'none'",
-    "connect-src 'none'",
+    // CDN module loading uses script-src. connect-src https: is the deliberate
+    // generator-fetch/exfiltration tradeoff documented in SPEC.md.
+    'connect-src https:',
     "frame-src 'none'",
     "worker-src 'none'",
     "base-uri 'none'",

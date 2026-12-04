@@ -12,9 +12,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build -w @tenon/protocol && npm run build -w @tenon/runtime-three && npm run build -w @tenon/output-validator && npm run build -w @tenon/sdk && npm run build -w @tenon/host && npm run build -w @tenon/sample-embedder",
-    "test": "npm run test -w @tenon/protocol && npm run test -w @tenon/runtime-three && npm run test -w @tenon/output-validator && npm run test -w @tenon/sdk && npm run test -w @tenon/host && npm run test -w @tenon/sample-embedder",
-    "typecheck": "npm run typecheck -w @tenon/protocol && npm run typecheck -w @tenon/runtime-three && npm run typecheck -w @tenon/output-validator && npm run typecheck -w @tenon/sdk && npm run typecheck -w @tenon/host && npm run typecheck -w @tenon/sample-embedder",
+    "build": "npm run build -w @tenon/protocol && npm run build -w @tenon/output-validator && npm run build -w @tenon/sdk && npm run build -w @tenon/host && npm run build -w @tenon/sample-embedder",
+    "test": "npm run test -w @tenon/protocol && npm run test -w @tenon/output-validator && npm run test -w @tenon/sdk && npm run test -w @tenon/host && npm run test -w @tenon/sample-embedder",
+    "typecheck": "npm run typecheck -w @tenon/protocol && npm run typecheck -w @tenon/output-validator && npm run typecheck -w @tenon/sdk && npm run typecheck -w @tenon/host && npm run typecheck -w @tenon/sample-embedder",
     "test:e2e": "npm run test:e2e -w @tenon/host",
     "test:e2e:broker": "npm run test:e2e:broker -w @tenon/host",
     "test:e2e:sdk": "npm run test:e2e:sdk -w @tenon/host",

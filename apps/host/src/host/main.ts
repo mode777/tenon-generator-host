@@ -19,11 +19,19 @@ import {
   type SessionExpiredMessage,
   type SessionReadyMessage,
 } from '@tenon/protocol';
-import { THREE_RUNTIME } from '@tenon/runtime-three';
 import { hashGlb, validateGlb } from '@tenon/output-validator';
 import { startExecution, type RunningExecution } from './execution-supervisor.js';
 
 const HOST_VERSION = '0.1.0';
+
+// Advertised profile only. The runtime modules themselves come from the
+// generator descriptor's CDN import map; the host ships no three.js files.
+const THREE_RUNTIME = Object.freeze({
+  name: 'three',
+  version: '0.180.0',
+  revision: '180',
+  abi: 'tenon-generator-v1',
+} as const);
 
 interface ActiveRun {
   runId: string;
@@ -187,6 +195,7 @@ async function runSession(message: { ok: true; value: RunMessage }): Promise<voi
   const execution = startExecution({
     source: { text: session.generator.source.text, sha256: session.sourceSha256 },
     entry: session.generator.entry,
+    imports: session.generator.imports,
     values: message.value.values,
     timeoutMs: limits.runTimeoutMs,
   });

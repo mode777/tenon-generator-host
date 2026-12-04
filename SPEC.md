@@ -27,12 +27,13 @@ canonical [TENON_generator extension specification](TENON_generator.md).
 
 - Reuse the generator runtime from any web app without each app bundling
   three.js, an exporter, a sandbox and a validator.
-- Centralize the pinned runtime, ABI and output validation.
+- Centralize the runtime profile, ABI and output validation.
 - Avoid re-creating an iframe and re-importing the runtime for every parameter
   change.
 - Keep untrusted generator code out of the embedder's origin.
-- Preserve the current security model: source is fetched and hash-verified by
-  the trusted embedder; execution is opaque-origin and network-denied; output is
+- Preserve the security model: source is fetched and hash-verified by
+  the trusted embedder; execution is opaque-origin with no storage or parent DOM
+  access; CDN modules load over HTTPS from the supplied import map; output is
   validated before use.
 
 ## 3. Scope
@@ -44,7 +45,8 @@ canonical [TENON_generator extension specification](TENON_generator.md).
   self-sandboxing CSP response header.
 - A versioned protocol over a private `MessageChannel`.
 - Session lifecycle: create, run, cancel, dispose.
-- One pinned runtime profile: three.js `0.180.0` with the TENON v1 ABI.
+- One runtime profile: three.js `0.180.0` with the TENON v1 ABI, loaded from
+  the generator's CDN import map.
 - Source text + SHA-256 from the embedder; the host re-verifies.
 - GLB output with validation and metadata.
 - A client SDK / Web Component that hides iframe and protocol details.
@@ -53,8 +55,7 @@ canonical [TENON_generator extension specification](TENON_generator.md).
 
 ### 3.2 Out of scope (v1)
 
-- Server-side or headless-browser execution.
-- Arbitrary library URLs or import maps.
+- A host-side library registry, source rewriting or local runtime fallback.
 - Persistent storage, accounts, cookies, quotas.
 - A visible editor/playground UI in embedded mode. A separate debug playground
   MAY exist.
@@ -65,6 +66,23 @@ canonical [TENON_generator extension specification](TENON_generator.md).
 - Resident execution realms (considered later).
 - Mobile-specific support; desktop browsers are the target.
 
+### 3.3 Deployment caveat
+
+The reference host in this repository is a static browser application.
+Server-side and headless-browser execution are allowed by the generator
+contract, but this repository does not ship a runner for them: an operator MAY
+run the same source, runtime profile and output validation in such an
+environment.
+
+That deployment does not inherit the browser CSP/sandbox guarantees in §7. The
+operator MUST supply equivalent process, network and resource isolation, and
+MUST validate output before use. The protocol in §9 and the iframe topology in
+§5.3 are browser-specific; a server-side/headless runner may reuse the generator
+contract and validator without claiming host compatibility.
+
+The host returns data only. Consumers decide whether to preview, apply, batch or
+persist the result; the host does not own that lifecycle.
+
 ## 4. Terminology
 
 | Term | Meaning |
@@ -74,7 +92,8 @@ canonical [TENON_generator extension specification](TENON_generator.md).
 | Execution realm | A nested opaque-origin iframe that imports and runs generator code. |
 | Session | A host-side object holding one generator descriptor and its runtime profile; can run many times. |
 | Run | One invocation of the generator with a values object, producing one GLB. |
-| Runtime profile | A pinned set of libraries and an ABI, e.g. `three@0.180.0` + `tenon-generator-v1`. |
+| Runtime profile | An advertised library and ABI profile, e.g. `three@0.180.0` + `tenon-generator-v1`. |
+| Import map | The authoritative `generator.imports` fragment supplied by the embedder; keys map specifiers to absolute HTTPS CDN URLs. |
 | Source | The generator ESM text, plus its SHA-256 and optional URL/origin metadata. |
 | Values | A parameter object containing only string, finite number or boolean values. |
 | Result | A validated GLB plus stats, warnings and metadata. |
@@ -87,10 +106,13 @@ canonical [TENON_generator extension specification](TENON_generator.md).
   acquisition, and use of the result.
 - **Host**: trusted runtime broker; validates protocol/source/output; owns
   execution isolation.
-- **Execution realm**: untrusted; runs the generator; has no network, storage or
-  parent DOM access.
-- **Runtime catalog**: static, versioned assets served by the host.
-- **Generator author**: supplies source and metadata; not trusted by the host.
+- **Execution realm**: untrusted; runs the generator; has no storage or parent
+  DOM access. Its network is limited to HTTPS module loads and optional fetches.
+- **CDN module origin** (e.g. jsDelivr): serves the `three`/`three/addons/`
+  modules named by the session import map. It is outside the host's trust
+  boundary and outside the host's control.
+- **Generator author**: supplies source, metadata and the import map; not
+  trusted by the host or the CDN.
 
 ### 5.2 Trust boundaries
 
@@ -101,7 +123,7 @@ Trusted embedder
 Trusted host (dedicated origin)
   |  postMessage / nested iframe
   v
-Untrusted execution realm (opaque origin, no network, no storage)
+Untrusted execution realm (opaque origin, HTTPS CDN modules, no storage)
 ```
 
 - The embedder trusts the host origin to behave correctly and to validate
@@ -115,14 +137,22 @@ Untrusted execution realm (opaque origin, no network, no storage)
 ```text
 https://<host-origin>/v1/embed.html              host document (CSP sandbox)
 https://<host-origin>/v1/execution.html          execution realm document
+https://<host-origin>/v1/execution-bootstrap.js  classic import-map bootstrap
+https://<host-origin>/v1/execution-main.js       execution entry (fixed name)
 https://<host-origin>/v1/assets/...              immutable host JS/CSS
-https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
+https://<cdn-origin>/...                          generator.imports CDN modules
 ```
 
 - The host origin MUST be dedicated to the host; it MUST NOT share an origin
   with the embedder, the Exo plugin, or unrelated apps.
 - A path on a shared origin is not sufficient isolation.
+- The host build contains no three.js runtime files. Each session supplies the
+  CDN origins it needs through `generator.imports`; the embedder SHOULD show
+  those origins in consent.
 - Self-hosted deployments use the same layout under their own origin.
+- This is the reference browser topology. A server-side or headless-browser
+  deployment is outside this layout and must supply equivalent isolation
+  (§3.3).
 
 ## 6. Architecture
 
@@ -136,8 +166,9 @@ https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
 - **Execution supervisor**: creates a fresh execution realm per run; sends
   source/entry/values; enforces timeouts; destroys the realm on completion,
   cancel, timeout or error.
-- **Runtime loader**: serves pinned runtime profiles; reports revision and
-  supported ABI.
+- **Import-map loader**: validates the session import map, forwards it to the
+  execution realm before module resolution, and reports the advertised runtime
+  profile/revision. It ships no runtime files and merges no defaults.
 - **Output validator**: parses GLB container/JSON; rejects external URIs,
   unsupported extensions, animations, extras, TENON recursion, oversized
   structures; computes stats.
@@ -148,8 +179,12 @@ https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
 - The host document is warm and long-lived for a session.
 - Each run MUST execute in a fresh nested iframe with an opaque origin. The host
   MUST destroy that iframe after the run.
+- The realm document MUST install an import map built from the session
+  descriptor before the first module resolution, then import the generator from
+  its blob module URL.
 - The host MUST NOT reuse a realm across runs in v1. This prevents generator
-  globals, module state, timers and memory from leaking into later runs.
+  globals, module state, timers, import maps and memory from leaking into later
+  runs.
 - A future `resident` mode MAY be added for trusted/hash-pinned generators; it
   is not v1.
 - Cancellation and timeout MUST destroy the execution realm; JavaScript in a
@@ -178,10 +213,11 @@ https://<host-origin>/runtimes/three-0.180.0/... pinned runtime
   attribute.
 - The effective sandbox flags are the union of the CSP and iframe flags; an
   embedder MUST NOT be able to relax the host's CSP sandbox.
-- The GitHub Pages demo profile in §10.5 MAY omit the CSP `sandbox` header. It
-  MUST set `sandbox="allow-scripts"` on the embedder iframe and the host MUST
-  ignore top-level `host-init`. This exception is demo-only and MUST NOT be used
-  for a production or beta deployment.
+- The GitHub Pages deployment profile in §10.5 MAY omit the CSP `sandbox`
+  header because Pages cannot send response headers. It MUST set
+  `sandbox="allow-scripts"` on the embedder iframe, and the host MUST ignore
+  top-level `host-init`. This profile does not claim response-header
+  self-sandboxing, dedicated-origin isolation or `frame-ancestors` allowlisting.
 
 ### 7.2 Storage denial
 
@@ -228,10 +264,10 @@ Execution realm (`/v1/execution.html`):
 
 ```text
 default-src 'none';
-script-src 'self' blob: 'sha256-5680tsUJeAN6copbNM40/OHyhv4Y8Huhhg+c6AdDQ84=';
+script-src 'self' blob: https: 'unsafe-inline';
 img-src blob: data:;
 style-src 'none';
-connect-src 'none';
+connect-src https:;
 frame-src 'none';
 worker-src 'none';
 base-uri 'none';
@@ -242,18 +278,23 @@ font-src 'none';
 sandbox allow-scripts;
 ```
 
-- The execution-realm CSP MUST authorize its inline import map with the static
-  SHA-256 above (or a nonce if a future build generates one per response).
-  `script-src 'self' blob:` alone blocks the import map in Chromium 131. The
-  hash covers the exact import-map text and MUST be regenerated when that text
-  changes. The map uses paths relative to the execution document so the build
-  can be served under a base path.
-- The host MUST NOT fetch generator source in v1.
-- The host MUST NOT load arbitrary library URLs.
-- The execution realm MUST NOT be able to exfiltrate via `fetch`, XHR,
-  WebSocket, `sendBeacon`, images, scripts, styles, forms or nested frames.
-- CSP is the network boundary; sandbox is the storage/DOM boundary. Both are
-  required.
+- The execution-realm CSP MUST allow HTTPS module scripts from the supplied
+  CDN origins and `blob:` for the generator source module. It MUST allow the
+  inline import map, which is built from the descriptor at run time; v1 uses
+  `'unsafe-inline'` for that map because static hosting cannot issue a per-run
+  nonce. The map is inserted before the first module resolution.
+- The execution realm MAY fetch HTTPS URLs (`connect-src https:`) because CDN
+  modules are executable code and can already exfiltrate over module requests.
+  This is a deliberate, documented tradeoff (D-18); the opaque sandbox, storage
+  denial and output validation remain the security boundary.
+- The host MUST NOT fetch generator source or CDN modules in v1. CDN requests
+  go directly from the opaque execution realm to the import-map origins.
+- The host MUST NOT load a runtime from a local catalog and MUST NOT merge
+  defaults into the supplied map.
+- The execution realm MUST NOT access storage, cookies, the parent DOM, HTTP
+  URLs, workers, nested frames or forms.
+- Sandbox is the storage/DOM boundary. The CSP narrows network and code loading
+  but is not claimed to make CDN code trusted.
 
 ### 7.4 Dedicated origin
 
@@ -271,25 +312,31 @@ sandbox allow-scripts;
 - The host MUST require an explicit `createSession`/`run` message from the
   embedder.
 - The embedder owns the user consent UI. It SHOULD show source kind/origin,
-  SHA-256, runtime, license and provenance before the first run.
+  SHA-256, runtime, license, provenance and the CDN origins from
+  `generator.imports` before the first run.
 - The host MUST return session metadata (source hash, runtime, license,
   provenance, warnings) to help the embedder display consent.
 - The host MUST NOT claim that a hash makes a generator trusted; the hash is
-  integrity, not trust.
+  integrity, not trust. It covers the generator source only, not CDN modules.
+- The embedder SHOULD warn that CDN modules are unverified, can change over
+  time and can exfiltrate source or values over HTTPS.
 
 ### 7.6 Resource limits and abuse
 
-- The host MUST enforce source size, output size, values count and run timeout.
+- The host MUST enforce source size, output size, values count, import-map
+  entries/key/URL lengths and run timeout.
 - The host MUST destroy the execution realm on timeout/cancel.
+- The host cannot bound CDN module bytes or CDN availability; the load/run
+  timeout and realm destruction are the bounds it controls.
 - Browser iframes do not provide hard memory or CPU limits; the specification
-  MUST document this. Hard limits require a server-side sandbox and are out of
-  scope for v1.
+  MUST document this. Hard limits require process-level isolation, such as a
+  server-side sandbox; the browser host does not provide them (§3.3).
 - A public any-generator host is a code-execution endpoint. For a beta, the
   operator SHOULD use an embedder allowlist (`frame-ancestors`) or a generator
   registry. Fully public access is a product decision.
 - The host SHOULD coalesce runs at the client SDK level (one active run per
   session; latest-wins). Static hosting cannot enforce quotas; quotas require a
-  backend and are out of scope.
+  backend and are not part of the static host.
 
 ### 7.7 Threat model
 
@@ -297,7 +344,9 @@ sandbox allow-scripts;
 |---|---|
 | Malicious generator reads host/embedder storage | Opaque origin; no `allow-same-origin`; no storage APIs |
 | Malicious generator reads parent DOM | Opaque origin; cross-origin SOP; no parent access |
-| Malicious generator exfiltrates data | `connect-src 'none'`; strict `img-src`/`script-src`/`form-action`; no network |
+| Malicious generator exfiltrates data | Opaque origin and no storage/parent DOM; HTTPS network is allowed by design (CDN modules and optional fetch). Consent shows CDN origins; do not send secrets to untrusted generators |
+| CDN module is compromised, changes or is unavailable | Treat CDN code as untrusted in the same sandbox; validate output; return a stable `import` error naming the URL; no local fallback |
+| Import map points at unsafe or oversized URLs | Require absolute HTTPS values without credentials; require `three/addons/`; bound entries, keys and URL length; reject before execution |
 | Generator navigates top / opens popups / downloads | Sandbox without those tokens |
 | Generator returns malicious GLB | Output validation; size/structure/URI/extension checks; embedder/SDK limits |
 | Compromised host serves malicious code | Dedicated origin; no secrets; versioned static deploy; self-host option; client can pin a version |
@@ -333,6 +382,8 @@ sandbox allow-scripts;
 - The runtime profile is selected by the session; it is not chosen by the
   generator at runtime.
 - The host MUST report the runtime revision in `ready`/`sessionReady`/`result`.
+- The host advertises the profile but does not ship its files. The modules are
+  resolved by the session `imports` map (D-05).
 - Future profiles are additive; the host advertises them in `ready`.
 
 ### 8.3 ABI
@@ -358,18 +409,34 @@ sandbox allow-scripts;
 
 ### 8.4 Imports and libraries
 
-- v1 allowlist:
-  - `three`
-  - `three/addons/exporters/GLTFExporter.js`
-  - `three/addons/geometries/ConvexGeometry.js`
-  - `three/addons/utils/BufferGeometryUtils.js`
-- The generator MUST NOT use relative, absolute-path or URL imports.
-- The generator MUST NOT use `import.meta`, dynamic `import()`, `eval` or
-  `new Function`.
-- The payload's `generator.imports` is informational in v1; the host MUST NOT
-  fetch it.
-- A generator that needs another library MUST bundle it into its source; the
-  bundle hash covers it. A future runtime catalog MAY add reviewed libraries.
+- `generator.imports` is required for `javascript-esm` generators and is the
+  authoritative HTML Import Maps `imports` fragment. The host MUST NOT merge
+  local defaults into it and MUST NOT fall back to a vendored runtime.
+- The map MUST contain at least `three/addons/`.
+- Every key MUST be a non-empty bare specifier or specifier prefix of at most
+  256 characters. Every value MUST be an absolute `https://` URL of at most
+  2048 characters with no URL credentials. The map is limited to 32 entries.
+- A key ending in `/` MUST map to a URL ending in `/`.
+- The host MUST reject `http:`, relative, `data:`, `blob:`, `javascript:`,
+  credentialed, empty-key/empty-value, missing-`three/addons/` and oversized
+  maps before execution.
+- The map is passed to the fresh execution realm and installed before the first
+  module resolution. `three` and every `three/addons/` module MUST load from the
+  supplied CDN URLs; the host serves no `/runtimes/` copy.
+- The generator MUST NOT use relative or absolute-path imports, `import.meta`,
+  dynamic `import()`, `eval` or `new Function`.
+- Additional bare specifiers MAY be declared and load from their supplied HTTPS
+  URLs. A generator that needs a library not in its map MUST bundle it into its
+  source; the source hash covers the bundle.
+- The host MUST NOT fetch, rewrite or proxy generator source or CDN modules
+  beyond source size/SHA-256 verification.
+- CDN modules are unverified: they can change over time, can differ from the
+  generator source hash, and can exfiltrate source/values over HTTPS. The host
+  MUST NOT claim otherwise, and the embedder SHOULD show the CDN origins in
+  consent.
+- If a module fails to load, the host MUST return the stable `import` error and
+  name the failed specifier or URL. The supplier is responsible for CDN
+  integrity/availability; there is no local fallback.
 
 ### 8.5 Output
 
@@ -405,6 +472,9 @@ sandbox allow-scripts;
 | GLB bytes | 8 MiB |
 | Values entries | 256 |
 | Value types | string, finite number, boolean |
+| Import-map entries | 32 |
+| Import-map key characters | 256 |
+| Import-map URL characters | 2048 |
 | Load timeout | 5 s |
 | Run timeout | 12 s |
 | Session idle timeout | 5 min (host may choose) |
@@ -461,7 +531,8 @@ host -> embedder (port)
 ```
 
 - `ready` MUST include the host build version, protocol version, runtime
-  profiles, limits and feature flags.
+  profiles, limits and feature flags. An advertised runtime profile carries no
+  local-file claim; the modules come from each session's import map.
 - If the host cannot load its runtime, it MUST still report `ready` with
   `runtimeError` or return a structured error.
 - The embedder MUST time out the handshake and remove the iframe on failure.
@@ -501,6 +572,10 @@ host -> embedder (port)
       origin?: string
     },
     runtime: { name: "three", version: "0.180.0" },
+    imports: {
+      "three": "https://cdn.example/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.example/three@0.180.0/examples/jsm/"
+    },
     license?: { name, url?, notice?, spdx? },
     provenance?: { assetId?, title?, url?, metadata? },
     metadata?: object
@@ -569,10 +644,11 @@ created -> ready -> running -> ready -> ... -> disposed
   not execute the generator.
 - `sessionReady` MUST echo the accepted source SHA-256 and runtime profile, and
   SHOULD echo license/provenance for consent display.
-- A session holds source text/hash, entry, runtime profile and metadata in
-  memory.
-- `run` creates a fresh execution realm, imports the module, calls the entry,
-  exports/validates GLB, destroys the realm, returns `result`.
+- A session holds source text/hash, entry, runtime profile, import map and
+  metadata in memory.
+- `run` creates a fresh execution realm, installs the session import map,
+  imports the module, calls the entry, exports/validates GLB, destroys the
+  realm, returns `result`.
 - One active run per session. A second `run` while busy MUST return `busy`; the
   client SDK SHOULD coalesce to latest values.
 - `cancel` destroys the active realm and returns `cancelled`. A cancel for an
@@ -600,8 +676,8 @@ created -> ready -> running -> ready -> ... -> disposed
 | `source-size` | Source exceeds limit |
 | `source-hash` | SHA-256 mismatch |
 | `runtime-unsupported` | Runtime profile unavailable |
-| `runtime-load` | Runtime assets failed to load |
-| `import` | Generator module failed to import |
+| `runtime-load` | Execution realm or its host entry failed to load |
+| `import` | Generator or CDN module failed to import; the message names the failed specifier/URL |
 | `entry-missing` | Entry export missing/not a function |
 | `generator` | Generator threw |
 | `abi-output` | Returned value is not an Object3D |
@@ -624,7 +700,9 @@ host paths, stack traces with secrets, or raw source.
 
 - Protocol major: `1`. A host MUST reject an unsupported major.
 - Minor additions are backward-compatible; clients MUST ignore unknown optional
-  fields.
+  fields. This revision makes `generator.imports` required for
+  `javascript-esm`, so hosts and clients that implement it must be updated
+  together.
 - ABI: `tenon-generator-v1`.
 - Output: glTF 2.0 GLB.
 - Runtime profiles are versioned independently.
@@ -636,13 +714,21 @@ host paths, stack traces with secrets, or raw source.
 
 ### 10.1 Static hosting
 
-- The host is a static site; no server-side execution in v1.
+- The v1 reference deployment is a static site and requires no server-side
+  execution. A server-side or headless deployment is an operator-supplied
+  option under §3.3; this repository does not ship one.
 - The host MUST be served over HTTPS.
-- The host MUST be served from a dedicated origin.
-- The production host MUST be deployed on a platform that supports response
-  headers; GitHub Pages is not sufficient for self-sandboxing or
-  `frame-ancestors`.
-- A public non-production demo MAY use the GitHub Pages profile in §10.5.
+- A deployment that claims dedicated-origin isolation MUST serve the host from
+  a dedicated origin. The GitHub Pages deployment profile (§10.5) documents
+  that it does not provide that boundary.
+- The build contains no three.js runtime assets. Generators require HTTPS
+  access to the CDN origins in their `generator.imports` map; an operator MAY
+  document an allowed CDN set, but the host MUST NOT add a local fallback.
+- A deployment that claims response-header self-sandboxing or
+  `frame-ancestors` MUST use a platform that supports those headers. The GitHub
+  Pages deployment profile in §10.5 uses meta CSP plus the embedder iframe
+  sandbox instead.
+- A public deployment MAY use the GitHub Pages profile in §10.5.
 - A self-hosted build MUST be possible from the same source.
 
 ### 10.2 Required headers
@@ -659,26 +745,34 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Execution realm:
 
 ```http
-Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: 'sha256-5680tsUJeAN6copbNM40/OHyhv4Y8Huhhg+c6AdDQ84='; img-src blob: data:; style-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
+Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self' blob: https: 'unsafe-inline'; img-src blob: data:; style-src 'none'; connect-src https:; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; media-src 'none'; font-src 'none'
 Referrer-Policy: no-referrer
 X-Content-Type-Options: nosniff
 ```
 
 - `frame-ancestors *` for a public host; an allowlist for a beta.
-- The execution-realm header includes the import-map hash; see §7.3.
+- The execution-realm CSP is deliberately wider than the host CSP:
+  `script-src` allows HTTPS CDN modules, `blob:` for the generator source and
+  `'unsafe-inline'` for the per-session import map. `connect-src https:` allows
+  generator fetches. The opaque sandbox, storage denial and output validation
+  remain the boundary; see §7.3 and D-18.
 - `sandbox` and `frame-ancestors` are header-only; they are ignored in
   `<meta>`.
-- Runtime/static assets SHOULD send `Access-Control-Allow-Origin: *` so module
-  imports work from the opaque origin.
-- Assets SHOULD send `Cross-Origin-Resource-Policy: cross-origin` if COEP is
-  used by an embedder.
+- The execution entry and its shared chunks SHOULD send
+  `Access-Control-Allow-Origin: *` so module imports work from the opaque
+  origin. CDN responses are controlled by the CDN and MUST support CORS for
+  module loading.
+- Host assets SHOULD send `Cross-Origin-Resource-Policy: cross-origin` if COEP
+  is used by an embedder.
 
 ### 10.3 Caching and versions
 
 - HTML: `no-cache` or short cache.
-- Assets/runtimes: immutable, content-hashed, long cache.
+- Host assets under `assets/`: immutable, content-hashed, long cache.
+- `v1/execution-main.js` has a fixed name for the classic bootstrap and MUST be
+  served `no-cache`; `v1/execution-bootstrap.js` is no-cache as well.
 - No service worker in embedded mode.
-- Versioned paths (`/v1/`, `/runtimes/three-0.180.0/`).
+- Versioned paths (`/v1/`).
 - A deployment MUST NOT change behavior under a pinned version path.
 - The host SHOULD publish a build manifest/hash.
 
@@ -689,29 +783,33 @@ X-Content-Type-Options: nosniff
 - The host MUST NOT use third-party analytics in the execution path.
 - If aggregate metrics are collected, they MUST NOT include source/values.
 - The host SHOULD document what the static host/CDN logs (IP, URL, referrer).
+- The host SHOULD disclose that the execution realm requests CDN modules
+  directly, so the CDN origin sees the user's IP, module URLs (including addon
+  paths) and that CDN code can exfiltrate source/values over HTTPS.
 - The host SHOULD provide a privacy policy and terms for public use.
 
-### 10.5 GitHub Pages demo profile
+### 10.5 GitHub Pages deployment profile
 
 GitHub Pages cannot send response headers and project Pages share the
-`*.github.io` origin. A public **demo** MAY be hosted there only if all of the
-following hold:
+`*.github.io` origin. The GitHub Pages deployment MUST satisfy all of the
+following:
 
 - The host and execution documents carry meta CSPs equivalent to §7.3, except
   `sandbox` and `frame-ancestors`, which meta CSP cannot enforce.
 - The embedder sets `sandbox="allow-scripts"` (the SDK does this) and the host
   ignores `host-init` when `window.parent === window`.
-- The page is labelled as a non-production demo; it MUST NOT be used for
-  sensitive source, values or credentials.
-- The deployment does not claim a dedicated origin, `frame-ancestors`
-  allowlisting or response-header self-sandboxing.
-- The execution realm's meta CSP still denies network, storage-dependent
-  workers and nested frames; the sandbox attribute supplies the storage/DOM
-  boundary.
+- The deployment documents that it does not provide a dedicated origin,
+  `frame-ancestors` allowlisting or response-header self-sandboxing.
+- The execution realm's meta CSP allows HTTPS CDN scripts and `connect-src
+  https:` and denies storage-dependent workers and nested frames; the sandbox
+  attribute supplies the storage/DOM boundary. The deployment has no local
+  runtime and uses the same CDN import-map path.
+- The deployment explains the CDN tradeoff and does not claim that the
+  available meta CSP and iframe sandbox replace the header-capable profile.
 
-Production and beta deployments MUST use §§10.1-10.2 headers and a dedicated
-origin. The demo profile is implemented by `.github/workflows/pages.yml` and
-`deploy/pages/index.html`.
+Deployments that require response-header self-sandboxing MUST use §§10.1-10.2
+headers and a dedicated origin. The GitHub Pages profile is implemented by
+`.github/workflows/pages.yml` and `deploy/pages/index.html`.
 
 ## 11. Client SDK
 
@@ -728,6 +826,8 @@ origin. The demo profile is implemented by `.github/workflows/pages.yml` and
   - reject pending runs on dispose/iframe removal,
   - map host errors to typed errors,
   - expose consent metadata (source hash, runtime, license, provenance),
+  - expose and validate the required `generator.imports` map and make its CDN
+    origins available for consent display,
   - document CSP/`frame-src` requirements.
 - The SDK SHOULD support a configurable `src` so the host can be self-hosted.
 - The SDK SHOULD provide a debug mode that keeps the iframe visible/logs
@@ -740,10 +840,12 @@ origin. The demo profile is implemented by `.github/workflows/pages.yml` and
 - `exo-gltf` consumes the SDK from a versioned package or vendored build.
 - The plugin keeps its consent UI; it discloses the host origin and that
   generator source/values are sent to it.
-- The plugin fetches/verifies source as today (D-17) and sends text/hash to the
-  host.
-- The plugin validates output again before preview; preview remains transient
-  (D-19).
+- The plugin discloses the CDN origins from `generator.imports` and that CDN
+  modules are unverified and can change or exfiltrate data.
+- The plugin fetches/verifies source as today (D-17) and sends text/hash plus
+  the generator import map to the host.
+- The plugin validates output again before preview or apply; previews remain
+  transient and application is an explicit consumer action (D-19, D-34).
 - Sessions are scoped to the open generator panel; dispose on close/file
   change/disposal.
 - The plugin respects the 20-handler-frame limit: no persistent host/execution
@@ -758,13 +860,16 @@ origin. The demo profile is implemented by `.github/workflows/pages.yml` and
 ## 13. Self-hosted deployment
 
 - The same static build MUST be deployable under any HTTPS origin.
-- Configuration: base path, allowed embedder origins, runtime profiles, limits,
-  branding.
+- Configuration: base path, allowed embedder origins, limits, branding and an
+  optional CDN-origin allowlist.
 - Self-hosting MUST NOT require a backend for v1.
 - The build MUST include a README/deployment guide with required headers and
-  CORS.
-- A self-hosted host is the recommended option for sensitive source/values or
-  offline/air-gapped environments.
+  CORS. It contains no runtime catalog; the static host and CDN must be
+  reachable over HTTPS.
+- A self-hosted host is the recommended option for sensitive source/values, but
+  CDN execution still sends module requests to the CDN origins in the import
+  map. For air-gapped use, supply local HTTPS module URLs that satisfy the same
+  import-map contract; the host does not add a local fallback.
 
 ## 14. Acceptance criteria (v1)
 
@@ -776,9 +881,9 @@ origin. The demo profile is implemented by `.github/workflows/pages.yml` and
 3. A source hash mismatch is rejected before execution.
 4. An unsupported runtime is rejected before execution.
 5. A generator that attempts `localStorage`, `document.cookie`, `indexedDB`,
-   `parent.document`, `top.location`, `window.open`, `fetch`, `import()`,
-   `eval` or a Worker fails or is blocked; no host/embedder storage is read or
-   written.
+   `parent.document`, `top.location`, `window.open`, an HTTP request, `eval` or
+   a Worker fails or is blocked; no host/embedder storage is read or written.
+   HTTPS CDN module loading and optional HTTPS `fetch` are allowed by design.
 6. A generator that returns a Scene, ShaderMaterial, animation, extras,
    external URI, TENON recursion or an oversized GLB is rejected with a stable
    error.
@@ -788,17 +893,24 @@ origin. The demo profile is implemented by `.github/workflows/pages.yml` and
    header works).
 9. The host works in an embedder with a strict `frame-src` that allows only the
    host origin; it fails clearly when the host origin is not allowed.
-10. No network request is made by the execution realm; the host makes no
-    source/library fetches.
+10. No request is made to `/runtimes/`; every `three` and `three/addons/`
+    module request goes to the CDN URLs in the supplied import map. The host
+    makes no source or library fetches.
 11. Memory is stable over 20 consecutive runs (no unbounded growth).
 12. The self-hosted build works under a different origin and base path.
 13. Chrome, Firefox and Safari desktop pass the isolation and protocol tests;
     mobile is best-effort.
-14. Documentation covers embedding, CSP, headers, protocol, errors, limits and
-    self-hosting.
+14. Documentation covers embedding, CSP, headers, protocol, errors, limits,
+    import maps and self-hosting.
+15. A generator importing `three/addons/geometries/ConvexGeometry.js` resolves
+    `ConvexGeometry` and its `math/ConvexHull.js` dependency from the supplied
+    CDN and returns a validated GLB.
+16. Import maps with non-HTTPS, relative, `data:`, `blob:`, `javascript:`,
+    credentialed, empty, missing-`three/addons/` or oversized entries are
+    rejected before execution.
 
-Criteria 8 and 9 describe the production header-capable profile. The GitHub
-Pages demo profile in §10.5 does not claim them; it relies on the embedder
+Criteria 8 and 9 describe the header-capable profile. The GitHub Pages
+deployment profile in §10.5 does not claim them; it relies on the embedder
 iframe sandbox and meta CSPs instead.
 
 ## 15. Roadmap
@@ -820,8 +932,8 @@ The spike must answer these before implementation:
 
 - Does `crypto.subtle.digest` work in an opaque, self-sandboxed host document?
 - Does CSP `'self'` match the host's module assets under an opaque origin?
-- Do module imports and import maps work with `Origin: null` and
-  `Access-Control-Allow-Origin: *`?
+- Do module imports and dynamically installed import maps work with
+  `Origin: null`, CDN HTTPS URLs and `Access-Control-Allow-Origin: *`?
 - Does a CSP `sandbox` response header remain effective when the iframe has no
   `sandbox` attribute, and when the iframe has `allow-same-origin`?
 - Does `MessageChannel` + `ArrayBuffer` transfer work across the opaque host and
@@ -845,14 +957,17 @@ report in [`spikes/m0/report.md`](spikes/m0/report.md).
   `MessageChannel`/`ArrayBuffer`, storage-denial and network-denial checks.
   Host ready was 21-38 ms; warm runs had an 89.2 ms median; host JS heap grew
   43,857 bytes over 20 runs; hidden iframes showed no material throttling.
-- The literal execution CSP blocked the inline import map. The CSP now includes
-  the static import-map hash; no `unsafe-inline` or `allow-same-origin` was
-  added.
+- M0 found that the literal execution CSP blocked a static inline import map
+  and fixed it with a build-time hash. That finding was for the earlier local
+  runtime. The CDN import-map change supersedes it: the execution realm now
+  installs a per-session map dynamically and uses `'unsafe-inline'` in
+  `script-src`; the static hash and local runtime are removed.
 - Firefox and WebKit were not available in the M0 environment. Chromium passed;
   cross-browser verification remains a v1 acceptance risk for the acceptance
   suite and hosted beta.
 
-The result is **GO** for implementation with the import-map hash amendment.
+The result is **GO** for implementation. The import-map hash amendment is
+superseded by D-05/D-18.
 
 ## 16. Open questions
 
@@ -861,7 +976,8 @@ The result is **GO** for implementation with the import-map hash amendment.
 2. Who are the first external consumers besides `exo-gltf`? Do they need a Web
    Component, an npm package, or both?
 3. Which runtime versions must be supported, and for how long? Exact `0.180.0`
-   only in v1?
+   only in v1? Which CDNs and optional integrity policy (e.g. SRI or a
+   self-hosted CDN) should a production operator require?
 4. Is a resident execution realm needed for performance, or is warm broker +
    fresh realm enough?
 5. Should the host understand the full TENON payload/schema, or remain a thin
@@ -878,33 +994,43 @@ The result is **GO** for implementation with the import-map hash amendment.
 
 | ID | Decision | Status |
 |---|---|---|
-| D-01 | Host is a static, client-side app; no server-side execution in v1 | Proposed |
+| D-01 | Reference host is a static, client-side app; server-side/headless execution is an operator-supplied option, not a v1 exclusion | Proposed |
 | D-02 | Dedicated origin, not a path on a shared origin | Proposed |
 | D-03 | Opaque-origin execution; `sandbox="allow-scripts"`; CSP `sandbox allow-scripts`; no `allow-same-origin` | Proposed |
 | D-04 | Embedder fetches/verifies source; host accepts text + SHA-256 and re-verifies; no host-side fetch | Proposed |
-| D-05 | Fixed runtime catalog; no arbitrary library URLs; `generator.imports` informational | Proposed |
+| D-05 | Embedder-supplied CDN import map is required and authoritative; the host validates it, ships no three.js runtime and has no local fallback | Proposed |
 | D-06 | GLB output; no custom serialization in v1 | Proposed |
 | D-07 | Warm broker + fresh execution realm per run; resident mode deferred | Proposed |
 | D-08 | Client SDK/Web Component is the public API; iframe is implementation | Proposed |
-| D-09 | No storage and no network in the execution realm | Proposed |
-| D-10 | Header-capable host; GitHub Pages insufficient for self-sandboxing | Proposed |
+| D-09 | No storage or DOM access in the execution realm; HTTPS network is allowed for CDN modules and optional generator fetch | Proposed |
+| D-10 | Response-header self-sandboxing requires a header-capable host on a dedicated origin; the GitHub Pages deployment uses meta CSP plus the embedder iframe sandbox | Proposed |
 | D-11 | Host returns data only; no document/workspace writes | Proposed |
 | D-12 | Host validates output; client/SDK enforces its own limits too | Proposed |
 | D-13 | Public beta may use embedder allowlist/registry before fully public | Proposed |
-| D-14 | Execution realm authorizes its inline import map with a build-time CSP SHA-256; no unsafe-inline | Proposed |
-| D-15 | TypeScript npm workspace; `@tenon/protocol` and `@tenon/runtime-three`; tsc for libraries, Vite for browser apps | Proposed |
+| D-14 | Superseded by D-05/D-18: the static local-runtime import map and its build-time CSP hash are removed | Superseded |
+| D-15 | TypeScript npm workspace; `@tenon/protocol`, `@tenon/output-validator` and `@tenon/sdk`; tsc for libraries, Vite for browser apps | Proposed |
 | D-16 | v1 output allowlist is core glTF 2.0 plus `KHR_materials_unlit`; other extensions are rejected | Proposed |
-| D-17 | GitHub Pages demo profile: meta CSP plus embedder iframe sandbox; no dedicated-origin/header/allowlist claims; non-production only | Proposed |
+| D-17 | GitHub Pages deployment profile: meta CSP plus embedder iframe sandbox; no dedicated-origin/header/allowlist claims | Proposed |
+| D-18 | CDN modules are unverified and may change or exfiltrate; the execution CSP allows HTTPS scripts, `blob:` source modules and `'unsafe-inline'` for the dynamic import map, while the opaque sandbox remains the boundary | Proposed |
 
 D-14 was accepted for the M0 implementation on 2026-11-30. D-15 was accepted
 for stage 02 and D-16 for stage 04 on 2026-11-30. D-17 was accepted for the
-public demo on 2026-11-30. They remain Proposed until the host implementation
-lands.
+GitHub Pages deployment on 2026-11-30. They remain Proposed until the host
+implementation lands.
+
+D-01 was amended on 2026-12-03: server-side and headless-browser execution are
+a deployment caveat (§3.3), not a scope exclusion.
+
+D-05, D-09, D-14 and D-15 were amended on 2026-12-04 for the CDN import-map
+change; D-14 is superseded and D-18 records the execution-CSP tradeoff.
+
+D-17 was reworded on 2026-12-04: the GitHub Pages deployment is a supported
+deployment profile with its documented header/origin limitations.
 
 ## 18. References
 
-- `exo-gltf` decision register D-17/D-19: local sandbox, pinned runtime,
-  host-owned source, preview-only.
+- `exo-gltf` decision register D-17/D-19 and D-34: local sandbox, pinned
+  runtime profile and CDN import map, host-owned source, preview/apply output.
 - `exo-gltf` `plugin/public/tenon-sandbox.html`, `tenon-sandbox.js`.
 - `exo-gltf` `plugin/src/tenon-sandbox.ts`, `tenon-source.ts`,
   `tenon-output.ts`.
@@ -913,6 +1039,7 @@ lands.
   [JSON schema](TENON_generator.schema.json).
 - `exo-polyfork` exporter:
   <https://github.com/mode777/exo-polyfork/blob/main/plugin/src/tenon.ts>.
-- HTML Standard: iframe sandboxing.
+- HTML Standard: iframe sandboxing and import maps.
+- [TENON_generator import resolution](TENON_generator.md#import-resolution).
 - CSP: `sandbox`, `frame-ancestors`.
 - MDN: `<iframe>` sandbox, `Content-Security-Policy: sandbox`.

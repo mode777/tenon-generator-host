@@ -2,6 +2,9 @@ export interface Limits {
   sourceBytes: number;
   glbBytes: number;
   values: number;
+  importEntries: number;
+  importKeyChars: number;
+  importUrlChars: number;
   loadTimeoutMs: number;
   runTimeoutMs: number;
   sessionIdleTimeoutMs: number;
@@ -21,6 +24,9 @@ export const DEFAULT_LIMITS = Object.freeze({
   sourceBytes: 2 * 1024 * 1024,
   glbBytes: 8 * 1024 * 1024,
   values: 256,
+  importEntries: 32,
+  importKeyChars: 256,
+  importUrlChars: 2_048,
   loadTimeoutMs: 5_000,
   runTimeoutMs: 12_000,
   sessionIdleTimeoutMs: 5 * 60 * 1000,

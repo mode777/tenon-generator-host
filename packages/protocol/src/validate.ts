@@ -177,6 +177,59 @@ function expectSource(value: unknown, path: string, limits: Limits): GeneratorSo
   return source;
 }
 
+function expectImportKey(key: string, path: string, limits: Limits): string {
+  check(key.length > 0, `${path} must not be empty`);
+  check(key.length <= limits.importKeyChars, `${path} exceeds ${limits.importKeyChars} characters`);
+  check(key.trim() === key, `${path} must not have leading or trailing whitespace`);
+  check(!/[\u0000-\u001f\u007f]/.test(key), `${path} must not contain control characters`);
+  return key;
+}
+
+function expectImportUrl(value: unknown, path: string, limits: Limits): string {
+  const url = expectString(value, path, { max: limits.importUrlChars });
+  check(!/\s/.test(url), `${path} must not contain whitespace`);
+  check(/^https:\/\//i.test(url), `${path} must be an absolute https URL`);
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Invalid('protocol', `${path} must be an absolute https URL`);
+  }
+  check(parsed.protocol === 'https:', `${path} must be an absolute https URL`);
+  check(parsed.hostname !== '', `${path} must include a host`);
+  check(
+    parsed.username === '' && parsed.password === '',
+    `${path} must not include URL credentials`,
+  );
+  return url;
+}
+
+function expectImports(value: unknown, path: string, limits: Limits): Record<string, string> {
+  const record = expectRecord(value, path);
+  const keys = Object.keys(record);
+  check(keys.length > 0, `${path} must contain at least one entry`);
+  check(keys.length <= limits.importEntries, `${path} exceeds ${limits.importEntries} entries`);
+  const imports = Object.create(null) as Record<string, string>;
+  for (const key of keys) {
+    const keyPath = `${path}[${JSON.stringify(key)}]`;
+    expectImportKey(key, keyPath, limits);
+    check(
+      key !== '__proto__' && key !== 'constructor' && key !== 'prototype',
+      `${keyPath} is not an allowed import key`,
+    );
+    const url = expectImportUrl(record[key], keyPath, limits);
+    if (key.endsWith('/')) {
+      check(url.endsWith('/'), `${keyPath} must end with "/" for a prefix entry`);
+    }
+    imports[key] = url;
+  }
+  check(
+    Object.hasOwn(imports, 'three/addons/'),
+    `${path} must include a "three/addons/" entry`,
+  );
+  return imports;
+}
+
 function expectRuntimeDescriptor(value: unknown, path: string): RuntimeDescriptor {
   const record = expectRecord(value, path);
   const name = expectString(record.name, `${path}.name`);
@@ -201,6 +254,7 @@ function expectGenerator(value: unknown, path: string, limits: Limits): Generato
   const entry = expectString(record.entry, `${path}.entry`, { max: 256 });
   const source = expectSource(record.source, `${path}.source`, limits);
   const runtime = expectRuntimeDescriptor(record.runtime, `${path}.runtime`);
+  const imports = expectImports(record.imports, `${path}.imports`, limits);
 
   const generator: GeneratorDescriptor = {
     format: 'javascript-esm',
@@ -208,6 +262,7 @@ function expectGenerator(value: unknown, path: string, limits: Limits): Generato
     entry,
     source,
     runtime,
+    imports,
   };
   if (record.license !== undefined) generator.license = expectLicense(record.license, `${path}.license`);
   if (record.provenance !== undefined) {
@@ -261,6 +316,13 @@ export function validateValues(
   limits: Limits = DEFAULT_LIMITS,
 ): Validation<ValuePair[]> {
   return attempt(() => expectValues(input, 'values', limits));
+}
+
+export function validateImports(
+  input: unknown,
+  limits: Limits = DEFAULT_LIMITS,
+): Validation<Record<string, string>> {
+  return attempt(() => expectImports(input, 'imports', limits));
 }
 
 export function validateHostInit(input: unknown): Validation<HostInitMessage> {
@@ -405,6 +467,9 @@ function expectLimits(value: unknown, path: string): Limits {
     sourceBytes: expectNonNegativeNumber(record.sourceBytes, `${path}.sourceBytes`),
     glbBytes: expectNonNegativeNumber(record.glbBytes, `${path}.glbBytes`),
     values: expectNonNegativeNumber(record.values, `${path}.values`),
+    importEntries: expectNonNegativeNumber(record.importEntries, `${path}.importEntries`),
+    importKeyChars: expectNonNegativeNumber(record.importKeyChars, `${path}.importKeyChars`),
+    importUrlChars: expectNonNegativeNumber(record.importUrlChars, `${path}.importUrlChars`),
     loadTimeoutMs: expectNonNegativeNumber(record.loadTimeoutMs, `${path}.loadTimeoutMs`),
     runTimeoutMs: expectNonNegativeNumber(record.runTimeoutMs, `${path}.runTimeoutMs`),
     sessionIdleTimeoutMs: expectNonNegativeNumber(

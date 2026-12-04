@@ -7,18 +7,17 @@
 - Language/runtime: TypeScript `5.9.3` targeting ES2022; Node `>=22` (verified with 24.22.1). Browser apps use Vite `7.3.8`; library packages compile with `tsc`.
 - Frameworks/libraries: Vitest `5.1.2`, Playwright `1.65.1`, and three.js `0.180.0`. The v1 generator runtime is pinned to revision `180`, ABI `tenon-generator-v1` (`SPEC.md` §8.2).
 - Data/storage: none. The host is stateless and may use in-memory state and HTTP cache only; no cookies, `localStorage`, IndexedDB, CacheStorage or service workers (`SPEC.md` §7.2).
-- Infrastructure/platform: static HTTPS site on a dedicated origin with response-header support; GitHub Pages is insufficient; the same build must be self-hostable under another HTTPS origin (`SPEC.md` §§10.1, 13). Hosting provider, domain and operator are `TBD` (`SPEC.md` §16.7).
+- Infrastructure/platform: static HTTPS site on a dedicated origin with response-header support; GitHub Pages is insufficient; the same build must be self-hostable under another HTTPS origin (`SPEC.md` §§10.1, 13). Server-side/headless execution is an operator-supplied option outside this stack (`SPEC.md` §3.3). Hosting provider, domain and operator are `TBD` (`SPEC.md` §16.7).
 
 ## Workspace
 
-- `packages/protocol` (`@tenon/protocol`) — protocol types, validators, limits, error codes and SHA-256 helpers.
-- `packages/runtime-three` (`@tenon/runtime-three`) — pinned three.js `0.180.0` assets, import-map helper and hash manifest.
+- `packages/protocol` (`@tenon/protocol`) — protocol types, validators, limits, import-map validation, error codes and SHA-256 helpers.
 - `packages/output-validator` (`@tenon/output-validator`) — GLB container/JSON/content validation, stats and hash; v1 allowlist is core plus `KHR_materials_unlit`.
-- `packages/sdk` (`@tenon/sdk`) — typed embedder client, latest-wins session coalescing and `<tenon-generator>` Web Component.
+- `packages/sdk` (`@tenon/sdk`) — typed embedder client, latest-wins session coalescing, import-origin helper and `<tenon-generator>` Web Component.
 - `apps/host` (`@tenon/host`) — Vite multi-page app with the execution realm, host broker (`v1/embed.html`) and execution/broker/SDK test harnesses.
-- `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin demo/acceptance surface: fetches and hashes source, uses the SDK, renders the GLB and runs the acceptance probes.
+- `apps/sample-embedder` (`@tenon/sample-embedder`) — second-origin acceptance surface: fetches and hashes source, uses the SDK, renders the GLB and runs the acceptance probes.
 - `tools/serve-host.mjs` and `docs/` — header-aware static serving, base-path/self-host support and operator/embedder documentation.
-- `.github/workflows/pages.yml` and `deploy/pages/index.html` — non-production GitHub Pages demo (meta CSP + embedder sandbox; see `SPEC.md` §10.5).
+- `.github/workflows/pages.yml` and `deploy/pages/index.html` — GitHub Pages deployment (meta CSP + embedder sandbox; see `SPEC.md` §10.5).
 
 ## Commands
 
@@ -44,15 +43,15 @@
 - Mark decisions in the decision log as `Proposed` until the user accepts them; do not present proposed decisions as implemented (`AGENTS.md`, `SPEC.md` §17).
 - Requirements use stable, non-numeric IDs; planned behaviour stays in `changes/` until implemented and verified (nanospec shared rules, `.opencode/skills/nsx-init/references/rules.md`).
 - Protocol message shapes and limits live in `@tenon/protocol`; do not duplicate them in host or SDK code.
-- Runtime assets are copied from the npm `three` package into `@tenon/runtime-three/dist/three-0.180.0/` with a SHA-256 manifest; the build fails on a version mismatch.
-- The execution build externalizes `three` and `three/addons/*` so the generator and `GLTFExporter` share the pinned runtime instance through the import map; do not bundle a second copy.
+- The host ships no three.js runtime. `generator.imports` is required for `javascript-esm`, must contain `three/addons/`, and every value must be an absolute HTTPS URL without credentials; the map is authoritative and there is no local fallback.
+- The execution build externalizes `three` and `three/addons/*`; the classic bootstrap installs the per-session import map before the execution entry and generator blob module resolve. Do not bundle a runtime copy.
 - GLB output goes through `@tenon/output-validator`; the v1 extension allowlist is core glTF 2.0 plus `KHR_materials_unlit` (D-16).
 - Embedders use `@tenon/sdk`; it never fetches source, never uses `allow-same-origin`, and debug events exclude source/values (`packages/sdk/README.md`).
-- `apps/sample-embedder` is a test/demo surface, not an editor or production workspace; it owns source acquisition and consent display for the sample.
+- `apps/sample-embedder` is a test/acceptance surface, not an editor or production workspace; it owns source acquisition and consent display for the sample.
 - Include only allowlisted imports; a generator needing another library must bundle it into its source, and the bundle hash covers it (`SPEC.md` §8.4).
 
 ## Boundaries
 
-- Always: keep the host on a dedicated origin; keep execution opaque-origin with no storage and no network; validate source and output; preserve the baked mesh as the extension fallback.
+- Always: keep the host on a dedicated origin; keep execution opaque-origin with no storage or parent DOM access; allow only HTTPS import-map modules and optional HTTPS fetch in the realm; validate source and output; preserve the baked mesh as the extension fallback.
 - Ask first: implementation beyond the approved stage, hosting/provider changes, package-boundary changes, security-model changes, or any change to the deliberate exclusions in `AGENTS.md`.
-- Never: add arbitrary library loading, service-side source fetching, browser storage or `allow-same-origin`; treat a source SHA-256 as trust; serve the host from a path on a shared origin.
+- Never: add a host-side library registry, service-side source fetching, browser storage, a local runtime fallback or `allow-same-origin`; treat a source SHA-256 as trust; serve the host from a path on a shared origin.

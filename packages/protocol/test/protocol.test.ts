@@ -20,6 +20,10 @@ import {
 
 const SOURCE = 'export function entry() { return {}; }';
 const SHA = '0'.repeat(64);
+const IMPORTS = {
+  three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+  'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+};
 
 function generator(overrides: Record<string, unknown> = {}) {
   return {
@@ -28,6 +32,7 @@ function generator(overrides: Record<string, unknown> = {}) {
     entry: 'entry',
     source: { text: SOURCE, sha256: SHA, kind: 'inline' },
     runtime: { name: 'three', version: '0.180.0' },
+    imports: IMPORTS,
     ...overrides,
   };
 }
@@ -42,6 +47,9 @@ describe('DEFAULT_LIMITS', () => {
       sourceBytes: 2 * 1024 * 1024,
       glbBytes: 8 * 1024 * 1024,
       values: 256,
+      importEntries: 32,
+      importKeyChars: 256,
+      importUrlChars: 2_048,
       loadTimeoutMs: 5_000,
       runTimeoutMs: 12_000,
       sessionIdleTimeoutMs: 5 * 60 * 1000,
@@ -89,13 +97,87 @@ describe('host-init', () => {
 });
 
 describe('createSession', () => {
-  it('accepts a valid javascript-esm generator', () => {
+  it('accepts a valid javascript-esm generator with a CDN import map', () => {
     const result = validateCreateSession(session());
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.generator.format).toBe('javascript-esm');
       expect(result.value.generator.source.sha256).toBe(SHA);
+      expect(result.value.generator.imports).toEqual(IMPORTS);
     }
+  });
+
+  it('requires imports for javascript-esm generators', () => {
+    const result = validateCreateSession(
+      session({ generator: generator({ imports: undefined }) }),
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe('protocol');
+  });
+
+  it('rejects unsafe import map values', () => {
+    const cases: Array<Record<string, string>> = [
+      { ...IMPORTS, three: 'http://cdn.example/three.js' },
+      { ...IMPORTS, three: '../three.js' },
+      { ...IMPORTS, three: 'https:cdn.example/three.js' },
+      { ...IMPORTS, three: '//cdn.example/three.js' },
+      { ...IMPORTS, three: 'data:text/javascript,export default 1' },
+      { ...IMPORTS, three: 'blob:https://cdn.example/abc' },
+      { ...IMPORTS, three: 'javascript:alert(1)' },
+      { ...IMPORTS, three: 'https://user:pass@cdn.example/three.js' },
+      { ...IMPORTS, three: '' },
+      { ...IMPORTS, '': 'https://cdn.example/empty-key.js' },
+    ];
+    for (const imports of cases) {
+      const result = validateCreateSession(
+        session({ generator: generator({ imports }) }),
+      );
+      expect(result.ok, JSON.stringify(imports)).toBe(false);
+    }
+  });
+
+  it('requires the three/addons/ entry but accepts a map without a three entry', () => {
+    const { three: _three, ...noThree } = IMPORTS;
+    const { 'three/addons/': _addons, ...noAddons } = IMPORTS;
+    expect(
+      validateCreateSession(session({ generator: generator({ imports: noThree }) })).ok,
+    ).toBe(true);
+    expect(
+      validateCreateSession(session({ generator: generator({ imports: noAddons }) })).ok,
+    ).toBe(false);
+  });
+
+  it('requires prefix entries to map to a trailing-slash URL', () => {
+    const result = validateCreateSession(
+      session({
+        generator: generator({
+          imports: { ...IMPORTS, 'three/addons/': 'https://cdn.example/three' },
+        }),
+      }),
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('bounds import entries and URL length', () => {
+    const tooMany: Record<string, string> = { ...IMPORTS };
+    for (let index = 0; index < DEFAULT_LIMITS.importEntries; index += 1) {
+      tooMany[`extra${index}`] = `https://cdn.example/${index}.js`;
+    }
+    expect(
+      validateCreateSession(session({ generator: generator({ imports: tooMany }) })).ok,
+    ).toBe(false);
+    expect(
+      validateCreateSession(
+        session({
+          generator: generator({
+            imports: {
+              ...IMPORTS,
+              three: `https://cdn.example/${'x'.repeat(DEFAULT_LIMITS.importUrlChars)}.js`,
+            },
+          }),
+        }),
+      ).ok,
+    ).toBe(false);
   });
 
   it('rejects a source hash with the wrong shape', () => {

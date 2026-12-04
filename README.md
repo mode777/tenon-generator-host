@@ -4,9 +4,24 @@ Standalone, embeddable TENON generator runtime and the canonical `TENON_generato
 
 **Status:** v1 implementation with the host broker, execution realm, output validator, client SDK, sample embedder and self-host/deployment documentation. Chromium `131` passes the automated browser suites; Firefox/WebKit/Safari verification remains a documented gap.
 
-The host is a public, static web application that runs `TENON_generator` JavaScript modules in an opaque-origin sandbox and returns binary glTF (GLB). Embedders use it through an invisible cross-origin iframe and a versioned `MessageChannel` protocol. A host instance can run one generator once, or keep a session and run the same generator with new parameter values repeatedly.
+The reference host is a public, static web application that runs `TENON_generator` JavaScript modules in an opaque-origin sandbox and returns binary glTF (GLB). Embedders use it through an invisible cross-origin iframe and a versioned `MessageChannel` protocol. A host instance can run one generator once, or keep a session and run the same generator with new parameter values repeatedly.
 
-It is a runtime, not an editor. It does not read or write workspaces, does not own consent UI, does not persist data, and does not mutate glTF documents.
+Generators are import-map driven. `createSession` carries a required
+`generator.imports` map with absolute HTTPS CDN URLs for `three` and
+`three/addons/`; the host validates it, installs it in a fresh execution realm
+before any module resolution, and ships no three.js runtime or local fallback.
+The sample embedder uses jsDelivr.
+
+It is a runtime, not an editor. It does not read or write workspaces, does not own consent UI, does not persist data, and does not mutate glTF documents; consumers may preview, apply or batch the returned GLB.
+
+CDN modules are unverified and can change over time. They run in the same
+opaque sandbox as the generator and can exfiltrate source or values over HTTPS;
+`connect-src https:` is a deliberate tradeoff. The sandbox still blocks storage,
+the parent DOM, HTTP, workers, frames and forms, and every returned GLB is
+validated. Show the CDN origins in consent and do not send secrets to an
+untrusted generator (`SPEC.md` §§7.3, 8.4, 17).
+
+Server-side and headless-browser execution are possible, but this repository does not ship a runner for them. They do not inherit the browser CSP/sandbox guarantees, so the operator must supply equivalent process, network and resource isolation and output validation (`SPEC.md` §3.3).
 
 The repository also owns the canonical `TENON_generator` glTF extension specification, its JSON schema and its example payload.
 
@@ -26,16 +41,16 @@ For the sample embedder, run the host above and:
 npm run dev -w @tenon/sample-embedder
 ```
 
-The sample fetches and hashes its generator on the sample origin, displays consent metadata, runs through `@tenon/sdk` and renders the returned GLB. It is a test/demo surface, not the embedder product.
+The sample fetches and hashes its generator on the sample origin, supplies the jsDelivr import map, displays consent metadata including the CDN origins, runs through `@tenon/sdk` and renders the returned GLB. It is a test/acceptance surface, not the embedder product.
 
-## GitHub Pages demo
+## GitHub Pages deployment
 
 `.github/workflows/pages.yml` builds the host and sample with the Pages base
-path and deploys them as a public demo. GitHub Pages cannot send response
-headers, so this uses the non-production [§10.5 demo profile](SPEC.md#105-github-pages-demo-profile):
-meta CSPs plus the embedder iframe sandbox, with no dedicated-origin,
-`frame-ancestors` or allowlist guarantees. Do not use it for sensitive source,
-values or credentials.
+path and deploys them to GitHub Pages. GitHub Pages cannot send response
+headers, so this uses the [§10.5 GitHub Pages deployment profile](SPEC.md#105-github-pages-deployment-profile):
+meta CSPs plus the embedder iframe sandbox. It does not claim dedicated-origin,
+`frame-ancestors` or response-header isolation; deployments that require those
+guarantees must use a header-capable origin.
 
 ## Development
 
@@ -75,4 +90,4 @@ npm run test:e2e:selfhost  # /tenon/ base-path deployment and headers
 
 ## M0 evidence
 
-The pre-implementation M0 spike and measurements remain in [`spikes/m0/`](spikes/m0/), including the import-map/CSP finding that led to the execution-realm hash.
+The pre-implementation M0 spike and measurements remain in [`spikes/m0/`](spikes/m0/), including the historical static import-map/CSP finding. The host now installs a per-session CDN import map dynamically; the old build-time hash and local runtime were removed.

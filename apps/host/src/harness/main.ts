@@ -3,6 +3,11 @@ import { sha256Hex } from '@tenon/protocol';
 const status = document.getElementById('status');
 const results: Record<string, unknown> = {};
 
+const CDN_IMPORTS: Record<string, string> = {
+  three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+  'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+};
+
 function setStatus(text: string): void {
   if (status) status.textContent = text;
 }
@@ -56,6 +61,7 @@ async function runRealm(
   entry: string,
   values: readonly (readonly [string, string | number | boolean])[],
   timeoutMs = 5_000,
+  imports: Record<string, string> = CDN_IMPORTS,
 ): Promise<Record<string, unknown>> {
   const iframe = document.createElement('iframe');
   iframe.setAttribute('sandbox', 'allow-scripts');
@@ -82,7 +88,7 @@ async function runRealm(
       5_000,
     );
     iframe.contentWindow?.postMessage(
-      { type: 'exec-init', protocol: 1, nonce },
+      { type: 'exec-init', protocol: 1, nonce, imports },
       '*',
       [channel.port2],
     );
@@ -143,6 +149,28 @@ export default function (values) {
 }
 `;
 
+const CONVEX_SOURCE = `
+import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+
+export function entry() {
+  const points = [
+    new THREE.Vector3(-1, -1, -1),
+    new THREE.Vector3(-1, -1, 1),
+    new THREE.Vector3(-1, 1, -1),
+    new THREE.Vector3(-1, 1, 1),
+    new THREE.Vector3(1, -1, -1),
+    new THREE.Vector3(1, -1, 1),
+    new THREE.Vector3(1, 1, -1),
+    new THREE.Vector3(1, 1, 1),
+  ];
+  return new THREE.Mesh(
+    new ConvexGeometry(points),
+    new THREE.MeshStandardMaterial({ color: '#c8b89e' })
+  );
+}
+`;
+
 const VALUES = [
   ['width', 1],
   ['height', 2],
@@ -180,9 +208,19 @@ async function main(): Promise<void> {
     [],
   );
 
+  setStatus('convex geometry from CDN');
+  results.convex = await runRealm(CONVEX_SOURCE, 'entry', []);
+
   setStatus('bad import');
   results.badImport = await runRealm(
     "import { missing } from 'not-a-module'; export function entry() { return missing; }",
+    'entry',
+    [],
+  );
+
+  setStatus('missing CDN module');
+  results.badCdnImport = await runRealm(
+    "import { missing } from 'three/addons/geometries/DoesNotExist.js'; export function entry() { return missing; }",
     'entry',
     [],
   );

@@ -22,7 +22,7 @@ The repository is currently specification-only, and `AGENTS.md` forbids host imp
   - Deploying, publishing or operating a public host.
   - Server-side/headless execution, a public generator registry, resident realms or hard CPU/memory isolation.
   - Changing the canonical `TENON_generator` extension specification, schema or example.
-  - A visible editor/playground in embedded mode; the sample embedder is a test/demo surface only.
+  - A visible editor/playground in embedded mode; the sample embedder is a test/acceptance surface only.
 
 ## Decisions
 

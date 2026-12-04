@@ -30,14 +30,19 @@
   Fit: Dispose during a run rejects the pending run and subsequent calls fail with a typed error (`SPEC.md` §11).
 
 - `SDK-CONSENT` — Exposes metadata for the embedder's consent UI.
-  Rationale: The embedder owns consent and must disclose the host origin, source hash, runtime and licence (`SPEC.md` §§7.5, 12).
-  The SDK shall expose source hash, runtime, licence and provenance metadata and shall document the host origin disclosure.
-  Fit: The `exo-gltf` consent UI can render the metadata before the first run (`SPEC.md` §§11-12).
+  Rationale: The embedder owns consent and must disclose the host origin, source hash, runtime, licence, provenance and CDN origins (`SPEC.md` §§7.5, 12).
+  The SDK shall expose source hash, runtime, licence and provenance metadata, accept and validate the required generator import map, provide the CDN origins for display and document the host origin and CDN disclosure.
+  Fit: The `exo-gltf` consent UI can render the metadata and CDN origins before the first run (`SPEC.md` §§11-12, 14.15).
 
 - `SDK-CONFIG` — Supports self-hosting and safe debugging.
   Rationale: A self-hosted host uses a different origin, and debugging must not leak source or values by default (`SPEC.md` §11).
-  The SDK should support a configurable host `src` and a debug mode that does not expose source or values by default, and it shall not fetch source unless explicitly asked.
+  The SDK should support a configurable host `src` and a debug mode that does not expose source or values by default, and it shall not fetch source or CDN modules unless explicitly asked.
   Fit: The SDK works against a self-hosted origin, and debug logs omit source/values by default (`SPEC.md` §§11, 14.12).
+
+- `SDK-IMPORTS` — Types and surfaces the required import map.
+  Rationale: Embedders must construct a valid CDN map and often want to show its origins (`SPEC.md` §§8.4, 11).
+  The SDK shall export the `GeneratorDescriptor` type including required `imports`, validate the map through `@tenon/protocol` before sending `createSession` and expose an `importOrigins` helper.
+  Fit: An embedder can type, validate and display a CDN import map without duplicating protocol rules (`SPEC.md` §§11, 14.15).
 
 - `SDK-EMBED-CSP` — Documents the embedder's CSP requirement.
   Rationale: An embedder with a strict `frame-src` must allow the host origin or fail clearly (`SPEC.md` §14.9).

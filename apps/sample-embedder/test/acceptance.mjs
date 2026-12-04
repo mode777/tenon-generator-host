@@ -65,7 +65,7 @@ export async function entry() {
     // Blocking is the expected path.
   }
   await mustBlock('fetch', () => fetch('http://localhost:4181/__probe', { mode: 'no-cors' }));
-  await mustBlock('import', () => import('http://127.0.0.1:4180/__probe.js'));
+  await mustBlock('import', () => import('http://localhost:4181/__probe.js'));
   await mustBlock('eval', () => eval('1 + 1'));
   await mustBlock('Function', () => new Function('return 1')());
   await mustBlock('Worker', () => new Worker(URL.createObjectURL(new Blob([''], { type: 'text/javascript' }))));
@@ -95,6 +95,28 @@ export function entry() {
 }
 `;
 
+const CONVEX_SOURCE = `
+import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+
+export function entry() {
+  const points = [
+    new THREE.Vector3(-1, -1, -1),
+    new THREE.Vector3(-1, -1, 1),
+    new THREE.Vector3(-1, 1, -1),
+    new THREE.Vector3(-1, 1, 1),
+    new THREE.Vector3(1, -1, -1),
+    new THREE.Vector3(1, -1, 1),
+    new THREE.Vector3(1, 1, -1),
+    new THREE.Vector3(1, 1, 1),
+  ];
+  return new THREE.Mesh(
+    new ConvexGeometry(points),
+    new THREE.MeshStandardMaterial({ color: '#c8b89e' })
+  );
+}
+`;
+
 function check(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -110,12 +132,14 @@ try {
   const page = await context.newPage();
   const errors = [];
   const consoleMessages = [];
+  const requests = [];
   const popups = [];
   const downloads = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (consoleMessages.length < 80) consoleMessages.push(message.text());
   });
+  page.on('request', (request) => requests.push(request.url()));
   page.on('popup', (popup) => popups.push(popup.url()));
   page.on('download', (download) => downloads.push(download.suggestedFilename()));
 
@@ -219,6 +243,28 @@ try {
     `oversized: wrong code ${String(oversized?.code)}`,
   );
 
+  const convex = await page.evaluate(
+    (source) => window.__SAMPLE__.acceptanceRun(source, []),
+    CONVEX_SOURCE,
+  );
+  check(convex?.ok === true, `convex: run failed: ${JSON.stringify(convex)}`);
+  check(Number(convex?.stats?.triangles) > 0, 'convex: no triangles');
+
+  check(
+    !requests.some((url) => url.includes('/runtimes/')),
+    `a local runtime was requested: ${requests.filter((url) => url.includes('/runtimes/')).join(', ')}`,
+  );
+  for (const needle of [
+    'cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+    'examples/jsm/geometries/ConvexGeometry.js',
+    'examples/jsm/math/ConvexHull.js',
+  ]) {
+    check(
+      requests.some((url) => url.includes(needle)),
+      `the execution realm did not request ${needle}`,
+    );
+  }
+
   const noSandboxPage = await context.newPage();
   await noSandboxPage.goto(`http://localhost:${sample.port}/no-sandbox.html`, {
     waitUntil: 'load',
@@ -264,6 +310,10 @@ try {
     scene,
     shader,
     oversized,
+    convex,
+    requests: requests.filter(
+      (url) => url.includes('cdn.jsdelivr.net') || url.includes('/runtimes/'),
+    ),
     noSandbox,
     frameBlocked: blockedText.split('\n').filter((line) => line.includes('frame-src') || line.includes('Refused to frame')),
   };

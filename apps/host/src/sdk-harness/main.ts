@@ -16,6 +16,11 @@ const status = document.getElementById('status');
 const cases: Record<string, unknown> = {};
 const results: Record<string, unknown> = { cases };
 
+const CDN_IMPORTS: Record<string, string> = {
+  three: 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+  'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/',
+};
+
 const BOX_SOURCE = `
 import * as THREE from 'three';
 export function entry(values) {
@@ -97,6 +102,7 @@ async function createBoxSession(client: TenonHostClient) {
     entry: 'entry',
     source: { text: BOX_SOURCE, sha256, kind: 'inline' },
     runtime: { name: 'three', version: '0.180.0' },
+    imports: CDN_IMPORTS,
     license: { name: 'M0 test' },
     provenance: { title: 'SDK harness box' },
   });
@@ -110,6 +116,7 @@ async function createSessionFor(client: TenonHostClient, source: string) {
     entry: 'entry',
     source: { text: source, sha256: await sha256Hex(source), kind: 'inline' },
     runtime: { name: 'three', version: '0.180.0' },
+    imports: CDN_IMPORTS,
   });
 }
 
@@ -192,6 +199,24 @@ async function main(): Promise<void> {
         entry: 'entry',
         source: { text: source, sha256: wrong, kind: 'inline' },
         runtime: { name: 'three', version: '0.180.0' },
+        imports: CDN_IMPORTS,
+      });
+      return { unexpected: 'resolved' };
+    } catch (error) {
+      return normalizeError(error);
+    }
+  });
+
+  await record('importsInvalid', async () => {
+    const { sha256Hex } = await import('@tenon/protocol');
+    try {
+      await client.createSession({
+        format: 'javascript-esm',
+        formatVersion: 1,
+        entry: 'entry',
+        source: { text: BOX_SOURCE, sha256: await sha256Hex(BOX_SOURCE), kind: 'inline' },
+        runtime: { name: 'three', version: '0.180.0' },
+        imports: { ...CDN_IMPORTS, three: 'http://cdn.example/three.module.js' },
       });
       return { unexpected: 'resolved' };
     } catch (error) {
@@ -208,6 +233,7 @@ async function main(): Promise<void> {
         entry: 'entry',
         source: { text: BOX_SOURCE, sha256: await sha256Hex(BOX_SOURCE), kind: 'inline' },
         runtime: { name: 'three', version: '1.0.0' },
+        imports: CDN_IMPORTS,
       });
       return { unexpected: 'resolved' };
     } catch (error) {
@@ -246,6 +272,7 @@ async function main(): Promise<void> {
         entry: 'entry',
         source: { text: BOX_SOURCE, sha256: await sha256Hex(BOX_SOURCE), kind: 'inline' },
         runtime: { name: 'three', version: '0.180.0' },
+        imports: CDN_IMPORTS,
       });
       const run = normalize(await element.run(VALUES));
       return { sessionId: session.id, run };

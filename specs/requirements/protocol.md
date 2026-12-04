@@ -11,8 +11,13 @@
 
 - `PROTO-HANDSHAKE` — Advertises host capability before any session.
   Rationale: The embedder must choose a supported runtime and enforce its own timeout (`SPEC.md` §9.2).
-  The host shall reply `ready` with protocol version, nonce echo, host build version, runtime profiles, limits and features, and shall report `runtimeError` if its runtime cannot load.
+  The host shall reply `ready` with protocol version, nonce echo, host build version, runtime profiles, limits and features, and shall report `runtimeError` if its runtime cannot load. An advertised runtime profile carries no local-file claim.
   Fit: `ready` contains each required field and a host with a broken runtime still reports a structured failure (`SPEC.md` §9.2).
+
+- `PROTO-IMPORTS` — Carries and validates the generator import map.
+  Rationale: The import map is part of the generator descriptor and must be present before execution (`SPEC.md` §§8.4, 9.3; D-05).
+  The `createSession.generator` message shall require `imports` for `javascript-esm`, with at least `three/addons/` and absolute HTTPS values without credentials, and the host shall reject an unsafe or oversized map before execution. A `three` entry is optional; a generator that imports `three` must declare it.
+  Fit: A valid CDN map is accepted and echoed into the session; `http:`, relative, missing-`three/addons/` and oversized maps return `protocol`, while a map without `three` is accepted (`SPEC.md` §§14.15, 14.16).
 
 - `PROTO-MESSAGES` — Validates every message and echoes request IDs.
   Rationale: Malformed or unknown traffic must not reach session or execution logic (`SPEC.md` §9.1).
@@ -36,8 +41,8 @@
 
 - `PROTO-ERRORS` — Returns stable, safe errors.
   Rationale: Embedders map errors to UI and must not receive host internals or source text (`SPEC.md` §9.5).
-  The host shall use the documented error taxonomy and shall not include host paths, secrets, stack traces or raw source in an error.
-  Fit: Every documented failure mode maps to a listed code and the message is safe to display (`SPEC.md` §9.5).
+  The host shall use the documented error taxonomy and shall not include host paths, secrets, stack traces or raw source in an error. An `import` failure shall name the failed specifier or URL.
+  Fit: Every documented failure mode maps to a listed code, an import failure names its module and the message is safe to display (`SPEC.md` §9.5).
 
 - `PROTO-VERSIONING` — Keeps the protocol and assets versioned.
   Rationale: Embedders pin a host version and must detect an incompatible major (`SPEC.md` §9.6).

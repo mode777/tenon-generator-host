@@ -55,17 +55,20 @@ const server = http.createServer(async (req, res) => {
 
   const isExecution = relative === 'v1/execution.html';
   const isHost = relative === 'v1/embed.html';
-  const isAsset = relative.startsWith('assets/') || relative.startsWith('runtimes/');
-  const cache = isAsset
+  const isImmutableAsset = relative.startsWith('assets/');
+  const isExecutionScript =
+    relative === 'v1/execution-main.js' || relative === 'v1/execution-bootstrap.js';
+  const cache = isImmutableAsset
     ? 'public, max-age=31536000, immutable'
     : 'no-cache';
   const csp = isHost ? hostCsp(frameAncestors) : isExecution ? executionCsp() : "default-src 'none'";
-  const extra = isAsset
-    ? {
-        'Access-Control-Allow-Origin': '*',
-        'Cross-Origin-Resource-Policy': 'cross-origin',
-      }
-    : {};
+  const extra =
+    isImmutableAsset || isExecutionScript
+      ? {
+          'Access-Control-Allow-Origin': '*',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        }
+      : {};
   const headers = {
     ...securityHeaders(csp, cache),
     ...extra,

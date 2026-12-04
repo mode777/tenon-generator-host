@@ -32,10 +32,12 @@ try {
   const page = await context.newPage();
   const errors = [];
   const consoleMessages = [];
+  const requests = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (consoleMessages.length < 50) consoleMessages.push(message.text());
   });
+  page.on('request', (request) => requests.push(request.url()));
 
   await page.goto(`http://127.0.0.1:${server.port}/`, {
     waitUntil: 'load',
@@ -59,7 +61,34 @@ try {
   check(caseResult(results, 'plain').error?.code === 'abi-output', 'plain: wrong code');
   check(caseResult(results, 'shader').error?.code === 'material', 'shader: wrong code');
   check(caseResult(results, 'badImport').error?.code === 'import', 'badImport: wrong code');
+  const convex = caseResult(results, 'convex');
+  check(convex.ok === true, 'convex: run failed');
+  check(Number(convex.glbBytes) > 0, 'convex: no GLB bytes');
+  const badCdn = caseResult(results, 'badCdnImport');
+  check(badCdn.error?.code === 'import', 'badCdnImport: wrong code');
+  check(
+    typeof badCdn.error?.message === 'string' &&
+      (badCdn.error.message.includes('DoesNotExist') ||
+        badCdn.error.message.includes('three/addons/')),
+    `badCdnImport: message did not name the module: ${String(badCdn.error?.message)}`,
+  );
   check(caseResult(results, 'hang').error?.code === 'timeout', 'hang: wrong code');
+  check(
+    !requests.some((url) => url.includes('/runtimes/')),
+    `execution requested a local runtime: ${requests.filter((url) => url.includes('/runtimes/')).join(', ')}`,
+  );
+  check(
+    requests.some((url) => url.includes('cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js')),
+    'execution did not request three from the CDN',
+  );
+  check(
+    requests.some((url) => url.includes('examples/jsm/geometries/ConvexGeometry.js')),
+    'execution did not request ConvexGeometry from the CDN',
+  );
+  check(
+    requests.some((url) => url.includes('examples/jsm/math/ConvexHull.js')),
+    'execution did not request ConvexHull from the CDN',
+  );
   check(errors.length === 0, `page errors: ${errors.join('; ')}`);
 
   await mkdir(path.dirname(resultsFile), { recursive: true });
@@ -69,6 +98,7 @@ try {
       {
         browser: browser.version(),
         results,
+        requests,
         errors,
         console: consoleMessages,
       },

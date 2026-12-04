@@ -1,4 +1,3 @@
-import type { Object3D } from 'three';
 import {
   sha256Hex,
   type ErrorCode,
@@ -6,12 +5,38 @@ import {
 } from '@tenon/protocol';
 import {
   EXEC_PROTOCOL_VERSION,
-  validateExecInit,
   validateExecRun,
   type ExecFailureMessage,
   type ExecRunMessage,
   type ExecSuccessMessage,
 } from '../execution-protocol.js';
+
+interface Object3DLike {
+  isObject3D: true;
+  isScene?: boolean;
+  traverse(fn: (child: unknown) => void): void;
+}
+
+interface GLTFExporterLike {
+  parseAsync(input: unknown, options: Record<string, unknown>): Promise<unknown>;
+}
+
+interface GLTFExporterModule {
+  GLTFExporter: new () => GLTFExporterLike;
+}
+
+interface ExecutionBoot {
+  port: MessagePort;
+  nonce: string;
+  imports: Record<string, string>;
+}
+
+const boot = (
+  window as unknown as { __TENON_EXECUTION_BOOT__?: ExecutionBoot }
+).__TENON_EXECUTION_BOOT__;
+
+if (!boot) throw new Error('execution bootstrap did not initialize the realm');
+const executionBoot = boot;
 
 class ExecutionError extends Error {
   readonly code: ErrorCode;
@@ -43,8 +68,56 @@ function publicMessage(code: ErrorCode): string {
   return PUBLIC_MESSAGES[code] ?? 'execution realm failed';
 }
 
-let port: MessagePort | null = null;
-let nonce: string | null = null;
+function importMessage(name: string, error: unknown): string {
+  const detail = error instanceof Error ? error.message : '';
+  const specifier =
+    /Failed to resolve module specifier ["']([^"']+)["']/.exec(detail)?.[1] ??
+    /Failed to fetch dynamically imported module:\s*(\S+)/.exec(detail)?.[1];
+  return `import failed: ${specifier ?? name}`;
+}
+
+function resolveImport(
+  specifier: string,
+  imports: Record<string, string>,
+): { mapped: boolean; url?: string } {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/|\.{1,2}\/)/i.test(specifier)) {
+    return { mapped: true, url: specifier };
+  }
+  const mapped = imports[specifier];
+  if (mapped !== undefined) return { mapped: true, url: mapped };
+  const prefix = Object.keys(imports)
+    .filter((key) => key.endsWith('/') && specifier.startsWith(key))
+    .sort((left, right) => right.length - left.length)[0];
+  const base = prefix === undefined ? undefined : imports[prefix];
+  if (prefix !== undefined && base !== undefined) {
+    return { mapped: true, url: `${base}${specifier.slice(prefix.length)}` };
+  }
+  return { mapped: false };
+}
+
+function generatorImportMessage(
+  source: string,
+  imports: Record<string, string>,
+  fallback: string,
+): string {
+  const specifiers: string[] = [];
+  const pattern = /\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+  for (const match of source.matchAll(pattern)) {
+    const specifier = match[1];
+    if (specifier !== undefined && !specifiers.includes(specifier)) specifiers.push(specifier);
+  }
+  for (const specifier of specifiers) {
+    const resolved = resolveImport(specifier, imports);
+    if (!resolved.mapped) return `import failed: ${specifier}`;
+  }
+  const resolved = specifiers
+    .map((specifier) => resolveImport(specifier, imports).url ?? specifier)
+    .slice(0, 4);
+  return `import failed: ${resolved.length > 0 ? resolved.join(', ') : fallback}`;
+}
+
+const port = executionBoot.port;
+const nonce = executionBoot.nonce;
 let busy = false;
 let completed = false;
 
@@ -58,7 +131,7 @@ async function storageDenied(): Promise<boolean> {
   }
 }
 
-function assertAbi(output: unknown): asserts output is { traverse: (fn: (child: unknown) => void) => void } {
+function assertAbi(output: unknown): asserts output is Object3DLike {
   if (output === null || typeof output !== 'object') {
     throw new ExecutionError('abi-output', publicMessage('abi-output'));
   }
@@ -70,7 +143,7 @@ function assertAbi(output: unknown): asserts output is { traverse: (fn: (child: 
   }
 
   let shaderMaterial = false;
-  (output as { traverse: (fn: (child: unknown) => void) => void }).traverse((child) => {
+  (output as Object3DLike).traverse((child) => {
     const material = (child as { material?: unknown }).material;
     const materials = Array.isArray(material) ? material : [material];
     for (const candidate of materials) {
@@ -101,11 +174,17 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
     }
 
     const runtimeStarted = performance.now();
-    let GLTFExporter: typeof import('three/addons/exporters/GLTFExporter.js').GLTFExporter;
+    let GLTFExporter: GLTFExporterModule['GLTFExporter'];
     try {
-      ({ GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js'));
-    } catch {
-      throw new ExecutionError('runtime-load', publicMessage('runtime-load'));
+      const runtime = (await import(
+        'three/addons/exporters/GLTFExporter.js'
+      )) as GLTFExporterModule;
+      GLTFExporter = runtime.GLTFExporter;
+    } catch (error) {
+      throw new ExecutionError(
+        'import',
+        importMessage('three/addons/exporters/GLTFExporter.js', error),
+      );
     }
     timings.runtimeImportMs = performance.now() - runtimeStarted;
 
@@ -116,8 +195,15 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
         new Blob([message.source.text], { type: 'text/javascript' }),
       );
       module = (await import(moduleUrl)) as Record<string, unknown>;
-    } catch {
-      throw new ExecutionError('import', publicMessage('import'));
+    } catch (error) {
+      throw new ExecutionError(
+        'import',
+        generatorImportMessage(
+          message.source.text,
+          executionBoot.imports,
+          moduleUrl ?? 'generator source',
+        ),
+      );
     }
     timings.generatorImportMs = performance.now() - importStarted;
 
@@ -139,7 +225,7 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
     timings.entryMs = performance.now() - entryStarted;
 
     assertAbi(output);
-    (output as { traverse: (fn: (child: unknown) => void) => void }).traverse((child) => {
+    output.traverse((child) => {
       (child as { userData?: Record<string, unknown> }).userData = {};
     });
 
@@ -147,7 +233,7 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
     let glb: unknown;
     try {
       const exporter = new GLTFExporter();
-      glb = await exporter.parseAsync(output as Object3D, {
+      glb = await exporter.parseAsync(output, {
         binary: true,
         trs: true,
         onlyVisible: false,
@@ -186,7 +272,7 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
       nonce: message.nonce,
       runId: message.runId,
       ok: false,
-      error: { code, message: publicMessage(code) },
+      error: { code, message: code === 'import' && error instanceof Error ? error.message : publicMessage(code) },
       moduleUrlRevoked: moduleUrl !== null,
       storageDenied: await storageDenied(),
       timings,
@@ -196,54 +282,43 @@ async function run(message: ExecRunMessage): Promise<ExecSuccessMessage | ExecFa
   }
 }
 
-window.addEventListener('message', (event) => {
-  if (event.source !== window.parent || window.parent === window) return;
-  if (event.data?.type !== 'exec-init' || !event.ports?.[0] || port) return;
+port.addEventListener('message', async (messageEvent) => {
+  const input = messageEvent.data;
+  if (!input || typeof input !== 'object' || input.nonce !== nonce) return;
+  if (input.type !== 'exec-run' || busy || completed) return;
 
-  const init = validateExecInit(event.data);
-  if (!init.ok) return;
+  const runMessage = validateExecRun(input);
+  if (!runMessage.ok) {
+    port.postMessage({
+      type: 'exec-error',
+      protocol: EXEC_PROTOCOL_VERSION,
+      nonce,
+      runId: typeof input.runId === 'string' ? input.runId : '',
+      ok: false,
+      error: { code: runMessage.error.code, message: publicMessage(runMessage.error.code) },
+      moduleUrlRevoked: false,
+      storageDenied: await storageDenied(),
+      timings: {},
+    });
+    return;
+  }
 
-  port = event.ports[0];
-  port.start();
-  nonce = init.value.nonce;
-  port.postMessage({
-    type: 'exec-ready',
-    protocol: EXEC_PROTOCOL_VERSION,
-    nonce,
-  });
-
-  port.addEventListener('message', async (messageEvent) => {
-    const input = messageEvent.data;
-    if (!input || typeof input !== 'object' || input.nonce !== nonce) return;
-    if (input.type !== 'exec-run' || busy || completed) return;
-
-    const runMessage = validateExecRun(input);
-    if (!runMessage.ok) {
-      port?.postMessage({
-        type: 'exec-error',
-        protocol: EXEC_PROTOCOL_VERSION,
-        nonce,
-        runId: typeof input.runId === 'string' ? input.runId : '',
-        ok: false,
-        error: { code: runMessage.error.code, message: publicMessage(runMessage.error.code) },
-        moduleUrlRevoked: false,
-        storageDenied: await storageDenied(),
-        timings: {},
-      });
-      return;
+  busy = true;
+  try {
+    const result = await run(runMessage.value);
+    completed = true;
+    if (result.ok) {
+      port.postMessage(result, [result.glb]);
+    } else {
+      port.postMessage(result);
     }
+  } finally {
+    busy = false;
+  }
+});
 
-    busy = true;
-    try {
-      const result = await run(runMessage.value);
-      completed = true;
-      if (result.ok) {
-        port?.postMessage(result, [result.glb]);
-      } else {
-        port?.postMessage(result);
-      }
-    } finally {
-      busy = false;
-    }
-  });
+port.postMessage({
+  type: 'exec-ready',
+  protocol: EXEC_PROTOCOL_VERSION,
+  nonce,
 });

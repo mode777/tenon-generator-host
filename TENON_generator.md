@@ -127,7 +127,7 @@ The extension value is a JSON object:
 | `url` | string | One of `url` or `source` | HTTPS location of the generator source. |
 | `source` | string | One of `url` or `source` | UTF-8 generator source. Takes precedence over `url`. |
 | `sha256` | string | Yes | Lowercase hex SHA-256 of the source used for this export. |
-| `imports` | object | No | Import Maps `imports` fragment for bare specifiers. |
+| `imports` | object | No (required by the reference host for `javascript-esm`) | Import Maps `imports` fragment for bare specifiers. |
 | `license` | object | No | Licence name, URL, notice or SPDX identifier. |
 | `metadata` | object | No | Free-form generator metadata. |
 
@@ -399,13 +399,21 @@ module that the source imports but `imports` does not declare.
 
 Consumers have two valid strategies:
 
-1. **Preferred: supply a local runtime.** A consumer that already ships three.js
-   `0.180.0` resolves `three` and `three/addons/` to its own modules. No network
-   fetch is needed, and the consumer controls the runtime's integrity.
-2. **Fallback: apply the import map.** A browser consumer without a bundler can
-   install `generator.imports` as an import map in a fresh document, iframe or
-   worker, then import the source from a Blob URL. Import maps are scoped to a
-   realm and must be installed before the first module resolution in that realm.
+1. **Supply a local runtime.** A consumer that already ships three.js `0.180.0`
+   resolves `three` and `three/addons/` to its own modules. No network fetch is
+   needed, and the consumer controls the runtime's integrity.
+2. **Apply the import map.** A browser consumer without a bundler can install
+   `generator.imports` as an import map in a fresh document, iframe or worker,
+   then import the source from a Blob URL. Import maps are scoped to a realm and
+   must be installed before the first module resolution in that realm.
+
+The reference host in `tenon-generator-host` uses strategy 2 exclusively:
+`imports` is required for `javascript-esm`, must contain `three/addons/`, and
+every value must be an absolute HTTPS URL without credentials. A `three` entry
+is optional; a generator that imports `three` must declare it. The host does
+not ship a local runtime, does not merge defaults and has no fallback. It validates and bounds the map, then installs it in the fresh
+opaque execution realm before importing the source. If a CDN module fails to
+load, the host returns an `import` error naming the failed specifier or URL.
 
 A bundler can alias the specifiers to its own copy of the declared runtime. A
 Node.js consumer needs a loader, bundler or specifier rewrite; Node does not
@@ -414,8 +422,9 @@ apply browser import maps natively.
 Other rules:
 
 - The SHA-256 authenticates the **generator source only**. It does not
-  authenticate the runtime or the import URLs. A consumer SHOULD prefer its own
-  runtime and MUST NOT silently fetch arbitrary URLs from an untrusted GLB.
+  authenticate the runtime or the import URLs. A consumer using strategy 2
+  treats the CDN modules as untrusted executable code; it MUST NOT claim that
+  the source hash covers them.
 - If any specifier cannot be resolved, or the runtime version is incompatible,
   the consumer MUST NOT execute the generator. The baked mesh remains.
 - Multiple generators with conflicting runtime versions require isolation
@@ -534,11 +543,17 @@ from a separate origin:
 
 - `sandbox="allow-scripts"` without `allow-same-origin`, `allow-popups`,
   `allow-top-navigation`, `allow-forms`, `allow-modals` or `allow-downloads`.
-- A strict CSP: no network, no external images, no `eval`, no WebAssembly, and
-  `blob:` scripts only for the runner and the generator.
+- A narrow CSP: HTTPS module scripts for the import-map origins, `blob:` for
+  the runner and generator, `connect-src https:` only if generator fetch is
+  allowed, no images/forms/frames/workers, no `eval` and no WebAssembly.
 - Deny device and clipboard permissions with Permissions Policy.
-- three.js supplied by the host from a trusted local copy, not fetched from an
-  untrusted extension's `imports` URLs.
+- Import-map URL policy enforced by the host: absolute HTTPS only, no
+  credentials, required `three/addons/` entry and bounded sizes. A consumer that
+  requires a trusted runtime uses strategy 1; the reference host uses strategy 2
+  and treats CDN modules as untrusted code inside the sandbox.
+- CDN modules can change over time and can exfiltrate source or values over
+  HTTPS. Disclose the CDN origins in consent; the sandbox, storage denial and
+  output validation remain the security boundary.
 - A dedicated `MessageChannel`. The host MUST ignore unrelated `window` messages
   and validate the result as data, never as protocol traffic.
 - Remove the iframe on timeout, error or dispose.
@@ -550,9 +565,10 @@ storage. A same-origin iframe without a `sandbox` attribute is not a boundary.
 
 ### Non-browser mechanism
 
-- A child process with Deno's default-deny permission model (no network, no
-  write, no environment, read access only to the vendored runtime) plus a memory
-  cap is a practical Node/CLI profile.
+- A child process with Deno's default-deny permission model (no network or
+  write; read access only to the declared runtime modules) plus a memory cap is
+  a practical Node/CLI profile. A CDN import map requires network access and
+  therefore needs additional isolation and review.
 - A container or VM is appropriate when hard isolation is required.
 - Do not use Node's `vm` module, `vm2` or an in-process `eval` as a security
   boundary.
